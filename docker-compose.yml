@@ -1,0 +1,29 @@
+# Serviços de apoio para desenvolvimento local.
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: gymapp-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gymapp}
+      POSTGRES_USER: ${DB_USER:-gymapp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gymapp}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-gymapp} -d ${DB_NAME:-gymapp}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: gymapp-mailpit
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Interface web: http://localhost:8025
+
+volumes:
+  pgdata:
