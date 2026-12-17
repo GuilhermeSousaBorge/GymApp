@@ -1,0 +1,32 @@
+# Domínio
+
+O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores usam o app como parte da rotina dela.
+
+## Papéis
+
+| Papel | Pode |
+| --- | --- |
+| `ADMIN` (dono, gerente, recepção) | Cadastrar alunos e instrutores, gerenciar planos, matricular, dar baixa em pagamentos, ver inadimplência e faturamento |
+| `INSTRUCTOR` | Ver seus alunos, montar fichas de treino, registrar avaliações físicas |
+| `STUDENT` | Ver sua ficha, matrícula e mensalidades; registrar o treino feito |
+
+## Glossário
+
+| Termo | Significado | Tabela |
+| --- | --- | --- |
+| Plano | Oferta de mensalidade (mensal, trimestral, anual) com preço | `plans` |
+| Matrícula | Vínculo do aluno com um plano, com preço congelado e dia de vencimento | `memberships` |
+| Mensalidade | Cobrança de um período da matrícula | `charges` |
+| Ficha | Programa de treino de um aluno, montado por um instrutor | `programs` |
+| Treino | Uma divisão da ficha (Treino A, B, C) | `workouts` |
+| Exercício do treino | Exercício do catálogo com séries, repetições e descanso | `workout_exercises` |
+| Check-in | Registro de presença do aluno | `check_ins` |
+
+## Regras de negócio
+
+- O aluno não se cadastra sozinho: a recepção cadastra e o aluno recebe um e-mail para definir a senha.
+- Um aluno tem no máximo uma matrícula ativa.
+- A matrícula guarda o preço do dia; mudar o plano não altera matrículas existentes.
+- Um job diário gera a próxima mensalidade de cada matrícula ativa e marca como `OVERDUE` as vencidas sem pagamento. O job é idempotente (uma mensalidade por matrícula e vencimento).
+- Toda baixa ou cancelamento de mensalidade registra quem fez (`audit_log`).
+- CPF e observações de saúde só são lidos por `ADMIN` e pelo instrutor responsável (LGPD).
