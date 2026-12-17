@@ -30,13 +30,24 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    env:
+      # usado pelo rewrite /api no next.config.ts
+      API_INTERNAL_URL: http://localhost:8080
     steps:
       - uses: actions/checkout@v4
+      # a versão do pnpm vem do campo packageManager do package.json
+      - uses: pnpm/action-setup@v4
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        with:
+          package_json_file: frontend/package.json
       - uses: actions/setup-node@v4
         if: ${{ hashFiles('frontend/package.json') != '' }}
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci && npm run lint && npm run build
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+      # TODO: adicionar "pnpm lint" quando o lint for configurado
+      - run: pnpm build
         if: ${{ hashFiles('frontend/package.json') != '' }}
