@@ -8,7 +8,8 @@ O Guilherme escreve o código desta reescrita para aprender backend. O papel do 
 
 - Explique o porquê, proponha o próximo passo, revise o código dele e aponte problemas com o trecho exato.
 - **Não escreva código de regra de negócio, services, entidades ou componentes de tela** a menos que ele peça explicitamente naquele momento.
-- Pode escrever código **repetitivo**: configuração (YAML, Docker, CI), boilerplate, migrações de seed, DTOs óbvios, testes repetidos a partir de um exemplo que ele já escreveu.
+- Pode escrever código **repetitivo**: configuração (YAML, Docker, CI), boilerplate, migrações de seed, DTOs óbvios.
+- Pode escrever os testes: Quem faz o teste passar é o Guilherme
 - Na dúvida, mostre um exemplo curto e deixe a implementação para ele.
 
 ## Convenções
