@@ -11,3 +11,11 @@ logging:
   level:
     # Troque para DEBUG quando precisar ver a cadeia de filtros do Spring Security
     org.springframework.security: INFO
+
+# Admin criado na subida em dev (DevSeed), só se o e-mail ainda não existir
+app:
+  seed:
+    admin:
+      name: Administrador
+      email: admin@gymapp.local
+      password: ${SEED_ADMIN_PASSWORD:admin12345}
