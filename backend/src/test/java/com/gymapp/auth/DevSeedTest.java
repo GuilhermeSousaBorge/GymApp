@@ -24,7 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
         "app.seed.admin.password=senha-do-admin"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({TestcontainersConfiguration.class, SecurityConfig.class, DevSeed.class})
+@Import({TestcontainersConfiguration.class, PasswordConfig.class, DevSeed.class})
 @ActiveProfiles({"test", "dev"})
 class DevSeedTest {
 

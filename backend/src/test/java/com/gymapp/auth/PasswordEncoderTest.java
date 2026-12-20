@@ -6,11 +6,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * O bean de PasswordEncoder vem do SecurityConfig. Aqui ele é criado direto, sem Spring.
+ * O bean de PasswordEncoder vem do PasswordConfig. Aqui ele é criado direto, sem Spring.
  */
 class PasswordEncoderTest {
 
-    private final PasswordEncoder encoder = new SecurityConfig().passwordEncoder();
+    private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
 
     @Test
     void hashLevaOPrefixoDoAlgoritmo() {
