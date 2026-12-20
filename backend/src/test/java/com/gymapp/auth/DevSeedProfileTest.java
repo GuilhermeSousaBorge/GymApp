@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({TestcontainersConfiguration.class, SecurityConfig.class, DevSeed.class})
+@Import({TestcontainersConfiguration.class, PasswordConfig.class, DevSeed.class})
 @ActiveProfiles("test")
 class DevSeedProfileTest {
 
