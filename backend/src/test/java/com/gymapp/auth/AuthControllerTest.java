@@ -1,6 +1,7 @@
 package com.gymapp.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -163,7 +164,7 @@ class AuthControllerTest {
 
     @Test
     void corpoInvalidoVolta400ComErrosPorCampo() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "email": "", "password": "" }
@@ -180,7 +181,7 @@ class AuthControllerTest {
         MvcResult result = mockMvc.perform(login("ana@gymapp.com", PASSWORD)).andReturn();
         Cookie refreshToken = result.getResponse().getCookie("refresh_token");
 
-        mockMvc.perform(post("/api/auth/logout").cookie(refreshToken))
+        mockMvc.perform(post("/api/auth/logout").with(csrf()).cookie(refreshToken))
                 .andExpect(status().isNoContent())
                 // Max-Age=0 manda o navegador apagar o cookie
                 .andExpect(cookie().maxAge("access_token", 0))
@@ -196,14 +197,14 @@ class AuthControllerTest {
     @Test
     void logoutSemCookieTambemResponde204() throws Exception {
         // sair sem estar logado não é erro: o resultado final é o mesmo
-        mockMvc.perform(post("/api/auth/logout"))
+        mockMvc.perform(post("/api/auth/logout").with(csrf()))
                 .andExpect(status().isNoContent());
     }
 
     // ------------------------------------------------------------------ apoio
 
     private org.springframework.test.web.servlet.RequestBuilder login(String email, String password) {
-        return post("/api/auth/login")
+        return post("/api/auth/login").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "email": "%s", "password": "%s" }
