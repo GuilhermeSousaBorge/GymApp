@@ -8,7 +8,8 @@ Next.js 16 (App Router) com TypeScript, Tailwind e shadcn/ui. O gerenciador de p
 pnpm install      # instala as dependências
 pnpm dev          # app em http://localhost:3000
 pnpm lint         # ESLint (regras do Next e do TanStack Query)
-pnpm build        # build de produção (o CI roda lint e build)
+pnpm test         # testes com Vitest (pnpm test:watch para modo contínuo)
+pnpm build        # build de produção (o CI roda lint, test e build)
 pnpm api:types    # gera src/lib/api/schema.d.ts a partir do OpenAPI do backend
 ```
 
