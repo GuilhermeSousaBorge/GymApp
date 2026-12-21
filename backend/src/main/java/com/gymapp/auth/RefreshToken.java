@@ -52,6 +52,11 @@ public class RefreshToken {
         this.revokedAt = null;
     }
 
+    private RefreshToken(UUID userId, String hash, ZonedDateTime expiresAt, UUID familyId){
+        this(userId, hash, expiresAt);
+        this.familyId = Objects.requireNonNull(familyId, "family id");
+    }
+
     public static RefreshToken issue(UUID userId, String hash, ZonedDateTime expiresAt){
         return new RefreshToken(userId, hash, expiresAt);
     }
@@ -59,6 +64,11 @@ public class RefreshToken {
     public void revoke(){
         if(this.revokedAt != null) return;
         this.revokedAt = ZonedDateTime.now();
+    }
+
+    public RefreshToken rotate(String newHash, ZonedDateTime expiresAt){
+        revoke();
+        return new RefreshToken(this.userId, newHash, expiresAt, this.familyId);
     }
 
     public UUID getId() {
@@ -75,6 +85,14 @@ public class RefreshToken {
 
     public UUID getFamilyId() {
         return familyId;
+    }
+
+    public boolean isRevoked(){
+        return revokedAt != null;
+    }
+
+    public boolean isExpired(){
+        return this.expiresAt.isBefore(ZonedDateTime.now());
     }
 
     public ZonedDateTime getExpiresAt() {
