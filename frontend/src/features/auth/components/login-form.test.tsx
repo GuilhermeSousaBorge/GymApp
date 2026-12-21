@@ -16,13 +16,19 @@ import { LoginForm } from "./login-form";
  * - ao abrir, tenta um refresh silencioso: se ainda há sessão, nem mostra o form
  */
 
-const navigation = vi.hoisted(() => ({
-  replace: vi.fn(),
-  search: new URLSearchParams(),
-}));
+// o router do Next é o mesmo objeto em todo render; o falso também precisa ser,
+// senão um useEffect que depende dele roda de novo a cada render
+const navigation = vi.hoisted(() => {
+  const replace = vi.fn();
+  return {
+    replace,
+    router: { replace, push: () => {}, refresh: () => {} },
+    search: new URLSearchParams(),
+  };
+});
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: navigation.replace, push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => navigation.router,
   useSearchParams: () => navigation.search,
 }));
 
