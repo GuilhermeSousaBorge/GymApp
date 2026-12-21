@@ -50,5 +50,7 @@ jobs:
         if: ${{ hashFiles('frontend/package.json') != '' }}
       - run: pnpm lint
         if: ${{ hashFiles('frontend/package.json') != '' }}
+      - run: pnpm test
+        if: ${{ hashFiles('frontend/package.json') != '' }}
       - run: pnpm build
         if: ${{ hashFiles('frontend/package.json') != '' }}
