@@ -10,5 +10,6 @@ export default defineConfig({
     // jsdom simula o navegador (document.cookie, fetch, etc.)
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    setupFiles: ["./src/test/setup.ts"],
   },
 });
