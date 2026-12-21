@@ -1,6 +1,7 @@
 package com.gymapp.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -154,7 +155,7 @@ class AuthRefreshTest {
 
     @Test
     void semCookieVolta401() throws Exception {
-        mockMvc.perform(post("/api/auth/refresh"))
+        mockMvc.perform(post("/api/auth/refresh").with(csrf()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
     }
@@ -182,7 +183,7 @@ class AuthRefreshTest {
     void tokenDeQuemJaFezLogoutNaoServeMais() throws Exception {
         savedActiveUser("ana@gymapp.com");
         Cookie refresh = loginAndGetRefreshCookie("ana@gymapp.com");
-        mockMvc.perform(post("/api/auth/logout").cookie(refresh));
+        mockMvc.perform(post("/api/auth/logout").with(csrf()).cookie(refresh));
 
         mockMvc.perform(refresh(refresh))
                 .andExpect(status().isUnauthorized())
@@ -239,11 +240,11 @@ class AuthRefreshTest {
     // ------------------------------------------------------------------ apoio
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder refresh(Cookie refreshToken) {
-        return post("/api/auth/refresh").cookie(refreshToken);
+        return post("/api/auth/refresh").with(csrf()).cookie(refreshToken);
     }
 
     private Cookie loginAndGetRefreshCookie(String email) throws Exception {
-        return mockMvc.perform(post("/api/auth/login")
+        return mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "email": "%s", "password": "%s" }
