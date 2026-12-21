@@ -50,7 +50,7 @@ export const LoginForm = () => {
         }
 },
     });
-
+    if (checking) return null;
     return(
        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} noValidate>
            <label htmlFor="email">E-mail</label>
