@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -77,7 +78,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 // CSRF desligado só por enquanto: volta no B9, com o cookie XSRF-TOKEN
-                .csrf(csrf -> csrf.disable())
+                .csrf(CsrfConfigurer::spa)
 
                 // Sem sessão no servidor: cada requisição se autentica sozinha pelo cookie
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -86,7 +87,7 @@ public class SecurityConfig {
                 // (B7 vai liberar /api/auth/login e /api/auth/refresh aqui)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh", "/api/auth/csrf").permitAll()
                         .anyRequest().authenticated())
 
                 // "Resource server" = esta API valida tokens (não emite login de terceiros)
