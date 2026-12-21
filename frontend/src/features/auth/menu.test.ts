@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+
+import { menuFor } from "./menu";
+
+/**
+ * Menu da área logada, por papel (função pura, sem React).
+ *
+ * - ADMIN vê tudo: Início, Alunos, Usuários
+ * - INSTRUCTOR vê Início e Alunos
+ * - STUDENT vê só Início (as telas dele vêm em fases futuras)
+ *
+ * Importante: esconder o link é só conforto visual. Quem protege os dados de
+ * verdade é o backend (autorização no B10).
+ */
+
+describe("menuFor", () => {
+  it("ADMIN vê Início, Alunos e Usuários, nessa ordem", () => {
+    expect(menuFor("ADMIN")).toEqual([
+      { href: "/", label: "Início" },
+      { href: "/alunos", label: "Alunos" },
+      { href: "/usuarios", label: "Usuários" },
+    ]);
+  });
+
+  it("INSTRUCTOR vê Início e Alunos", () => {
+    expect(menuFor("INSTRUCTOR")).toEqual([
+      { href: "/", label: "Início" },
+      { href: "/alunos", label: "Alunos" },
+    ]);
+  });
+
+  it("STUDENT vê só Início", () => {
+    expect(menuFor("STUDENT")).toEqual([{ href: "/", label: "Início" }]);
+  });
+
+  it("devolve uma lista nova a cada chamada (quem usa pode mexer sem estragar a dos outros)", () => {
+    const first = menuFor("ADMIN");
+    first.pop();
+    expect(menuFor("ADMIN")).toHaveLength(3);
+  });
+});
