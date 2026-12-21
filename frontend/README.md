@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend do GymApp
 
-## Getting Started
+Next.js 16 (App Router) com TypeScript, Tailwind e shadcn/ui. O gerenciador de pacotes é o **pnpm**.
 
-First, run the development server:
+## Comandos
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install      # instala as dependências
+pnpm dev          # app em http://localhost:3000
+pnpm lint         # ESLint (regras do Next e do TanStack Query)
+pnpm build        # build de produção (o CI roda lint e build)
+pnpm api:types    # gera src/lib/api/schema.d.ts a partir do OpenAPI do backend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O `api:types` precisa do backend rodando em `http://localhost:8080`. Rode de novo sempre que um endpoint ou DTO mudar e faça commit do `schema.d.ts` junto. Os tipos da API vêm desse arquivo, nunca escritos à mão.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Como o front fala com a API
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O navegador só chama `/api/*` no próprio domínio. O rewrite do `next.config.ts` repassa para o backend (`API_INTERNAL_URL`, padrão `http://localhost:8080`). A autenticação é só por cookies HttpOnly: nenhum código do front lê ou guarda token (ADR 004).
 
-## Learn More
+## Bibliotecas da Fase 1
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Biblioteca | Para quê |
+| --- | --- |
+| TanStack Query | chamadas à API, cache e estados de carregamento |
+| react-hook-form + zod | formulários e validação (`@hookform/resolvers` liga os dois) |
+| openapi-typescript | tipos TypeScript gerados do OpenAPI do backend |
