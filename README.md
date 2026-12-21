@@ -21,7 +21,7 @@ cp .env.example .env          # variáveis de desenvolvimento
 docker compose up -d          # Postgres (porta 5433) e Mailpit (http://localhost:8025)
 
 cd backend && ./mvnw spring-boot:run     # API em http://localhost:8080 (Swagger em /swagger-ui)
-cd frontend && npm install && npm run dev  # App em http://localhost:3000
+cd frontend && pnpm install && pnpm dev     # App em http://localhost:3000
 ```
 
 ## Documentação

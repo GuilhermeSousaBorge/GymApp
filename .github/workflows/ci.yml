@@ -48,6 +48,7 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         if: ${{ hashFiles('frontend/package.json') != '' }}
-      # TODO: adicionar "pnpm lint" quando o lint for configurado
+      - run: pnpm lint
+        if: ${{ hashFiles('frontend/package.json') != '' }}
       - run: pnpm build
         if: ${{ hashFiles('frontend/package.json') != '' }}
