@@ -55,7 +55,7 @@ async function ensureCsrf(): Promise<string> {
   return token;
 }
 
-async function refreshSession(): Promise<boolean> {
+export async function refreshSession(): Promise<boolean> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
