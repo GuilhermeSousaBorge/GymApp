@@ -18,6 +18,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -35,12 +37,18 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * Aqui NÃO usamos o atalho .with(csrf()) dos outros testes: o fluxo é o de verdade,
  * pegando o cookie em GET /api/auth/csrf e devolvendo no header.
+ *
+ * Por que o @DirtiesContext: o .with(csrf()) dos outros testes troca, dentro do
+ * filtro de CSRF (que é compartilhado pelo contexto em cache), o repositório real
+ * por um de teste que não grava cookie. Se esta classe rodasse depois deles no
+ * mesmo contexto, o XSRF-TOKEN nunca apareceria. BEFORE_CLASS garante um contexto limpo.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @Transactional
+@DirtiesContext(classMode = ClassMode.BEFORE_CLASS)
 class CsrfTest {
 
     private static final String PASSWORD = "senha-forte-123";
