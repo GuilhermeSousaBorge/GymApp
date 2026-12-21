@@ -113,7 +113,7 @@ describe("CSRF", () => {
     setCookie("XSRF-TOKEN", "token-123");
     handler = () => json(200, {});
 
-    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"] as const) {
       await api("/api/students/1", { method });
     }
 
