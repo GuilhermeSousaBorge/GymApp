@@ -16,7 +16,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
-    private Duration refreshTtl;
+    private final Duration refreshTtl;
 
     public AuthService(RefreshTokenRepository repository, UserRepository userRepository, TokenService tokenService, PasswordEncoder passwordEncoder, @Value("${app.jwt.refresh-ttl}") Duration refreshTtl) {
         this.repository = repository;
@@ -52,4 +52,28 @@ public class AuthService {
         repository.findByTokenHash(tokenHash).ifPresent(RefreshToken::revoke);
     }
 
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public LoginResponse refresh(String rawToken){
+        if(rawToken == null) throw new InvalidRefreshTokenException();
+
+        RefreshToken token = repository.findByTokenHash(tokenService.sha256(rawToken)).orElseThrow(InvalidRefreshTokenException::new);
+
+        if(token.isRevoked()){
+            repository.findAllByFamilyId(token.getFamilyId()).forEach(RefreshToken::revoke);
+            throw new InvalidRefreshTokenException();
+        }
+
+        if(token.isExpired()) throw new InvalidRefreshTokenException();
+
+        User user = userRepository.findById(token.getUserId())
+                .filter(User::isActive)
+                .orElseThrow(InvalidRefreshTokenException::new);
+
+        String accessToken = tokenService.createAccessToken(user);
+        String newRawToken = tokenService.newRawToken();
+
+        repository.save( token.rotate(tokenService.sha256(newRawToken), ZonedDateTime.now().plus(refreshTtl)));
+
+        return new LoginResponse(UserResponse.from(user), accessToken, newRawToken);
+    }
 }

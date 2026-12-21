@@ -51,6 +51,19 @@ public class AuthController {
                 .build();
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<Void> refresh(@CookieValue(name = "refresh_token", required = false) String refreshToken){
+        LoginResponse response = authService.refresh(refreshToken);
+
+        ResponseCookie access = cookie("access_token", response.accessToken(), "/", accessTtl);
+        ResponseCookie refresh = cookie("refresh_token", response.refreshToken(), "/api/auth", refreshTtl);
+
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, access.toString())
+                .header(HttpHeaders.SET_COOKIE,refresh.toString())
+                .build();
+    }
+
     private ResponseCookie cookie(String name, String value, String path, Duration maxAge){
 
         return ResponseCookie.from(name, value)
