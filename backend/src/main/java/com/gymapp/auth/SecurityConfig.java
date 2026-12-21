@@ -86,6 +86,7 @@ public class SecurityConfig {
                 // (B7 vai liberar /api/auth/login e /api/auth/refresh aqui)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/logout").permitAll()
                         .anyRequest().authenticated())
 
                 // "Resource server" = esta API valida tokens (não emite login de terceiros)
