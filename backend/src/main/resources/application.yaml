@@ -19,6 +19,10 @@ spring:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
 
+  data:
+    web:
+      pageable:
+        max-page-size: 100
   config:
     import: optional:file:../.env[.properties]
 

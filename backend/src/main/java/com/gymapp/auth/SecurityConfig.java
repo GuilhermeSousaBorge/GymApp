@@ -15,6 +15,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -40,6 +41,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * não sobem a parte web, e importar esta classe neles quebraria.
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private static final String ACCESS_TOKEN_COOKIE = "access_token";
@@ -75,7 +77,10 @@ public class SecurityConfig {
     // ---------------------------------------------------------------- cadeia de filtros
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            ProblemDetailAuthenticationEntryPoint problemDetailAuthenticationEntryPoint,
+            ProblemDetailAccessDeniedHandler problemDetailAccessDeniedHandler) throws Exception {
         http
                 // CSRF desligado só por enquanto: volta no B9, com o cookie XSRF-TOKEN
                 .csrf(CsrfConfigurer::spa)
@@ -89,10 +94,15 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh", "/api/auth/csrf").permitAll()
                         .anyRequest().authenticated())
-
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(problemDetailAuthenticationEntryPoint)
+                        .accessDeniedHandler(problemDetailAccessDeniedHandler)
+                )
                 // "Resource server" = esta API valida tokens (não emite login de terceiros)
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(accessTokenFromCookie())
+                        .authenticationEntryPoint(problemDetailAuthenticationEntryPoint)
+                        .accessDeniedHandler(problemDetailAccessDeniedHandler)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(roleToAuthority())));
 
         return http.build();
