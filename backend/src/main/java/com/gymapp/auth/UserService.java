@@ -1,6 +1,9 @@
 package com.gymapp.auth;
 
+import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,5 +24,11 @@ public class UserService {
         User user = repository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado", "USER_NOT_FOUND"));
 
         return UserResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> list(Pageable pageable){
+        Page<User> user = repository.findAll(pageable);
+        return PageResponse.from(user.map(UserResponse::from));
     }
 }
