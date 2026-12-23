@@ -40,4 +40,24 @@ public class UserService {
          repository.save(user);
         return UserResponse.from(user);
     }
+
+    @Transactional
+    public UserResponse rename(UUID id, String name){
+        User user = repository.findById(id).orElseThrow(() -> new NotFoundException("Usuário não encontrado", "USER_NOT_FOUND"));
+        user.rename(name);
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public void deactivate(UUID id){
+        User user = repository.findById(id).orElseThrow(() -> new NotFoundException("Usuário não encontrado", "USER_NOT_FOUND"));
+        user.deactivate();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isAssignableInstructor(UUID userId){
+        return repository.findById(userId)
+                .map(user -> user.getRole() == Role.INSTRUCTOR && user.getStatus() != UserStatus.INACTIVE)
+                .orElse(false);
+    }
 }

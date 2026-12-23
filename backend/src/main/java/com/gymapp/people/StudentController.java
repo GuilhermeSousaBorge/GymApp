@@ -46,4 +46,23 @@ public class StudentController {
             @PageableDefault(size = 20) Pageable pageable){
         return ResponseEntity.ok(studentService.list(CurrentUser.from(jwt),q, pageable));
     }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<StudentResponse> editStudent(@PathVariable UUID id, @Valid @RequestBody UpdateStudentRequest request){
+        return ResponseEntity.ok(studentService.edit(id, request));
+    }
+
+    @PutMapping("/{id}/instructor")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<StudentResponse> editInstructor(@PathVariable UUID id, @RequestBody AssignInstructorRequest request){
+        return ResponseEntity.ok(studentService.editInstructor(id, request.instructorId()));
+    }
+
+    @PostMapping("/{id}/deactivate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deactivateStudent(@PathVariable UUID id){
+        studentService.deactivate(id);
+        return ResponseEntity.noContent().build();
+    }
 }
