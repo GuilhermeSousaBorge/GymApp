@@ -92,7 +92,7 @@ public class SecurityConfig {
                 // (B7 vai liberar /api/auth/login e /api/auth/refresh aqui)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh", "/api/auth/csrf").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh", "/api/auth/csrf", "/api/auth/password/set", "/api/auth/password/forgot").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(problemDetailAuthenticationEntryPoint)

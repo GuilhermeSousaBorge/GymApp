@@ -18,12 +18,19 @@ public class AuthController {
     private final boolean cookieSecure;
     private final Duration accessTtl;
     private final Duration refreshTtl;
+    private final PasswordService passwordService;
 
-    public AuthController(AuthService authService, @Value("${app.cookie.secure}") boolean cookieSecure, @Value("${app.jwt.access-ttl}") Duration accessTtl, @Value("${app.jwt.refresh-ttl}") Duration refreshTtl) {
+    public AuthController(
+            AuthService authService,
+            @Value("${app.cookie.secure}") boolean cookieSecure,
+            @Value("${app.jwt.access-ttl}") Duration accessTtl,
+            @Value("${app.jwt.refresh-ttl}") Duration refreshTtl,
+            PasswordService passwordService) {
         this.authService = authService;
         this.cookieSecure = cookieSecure;
         this.accessTtl = accessTtl;
         this.refreshTtl = refreshTtl;
+        this.passwordService = passwordService;
     }
 
     @PostMapping("/login")
@@ -69,6 +76,18 @@ public class AuthController {
     public ResponseEntity<Void> csrf(CsrfToken csrfToken){
         csrfToken.getToken();
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/set")
+    public ResponseEntity<Void> set(@Valid @RequestBody SetPasswordRequest request){
+        passwordService.set(request.token(), request.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/forgot")
+    public ResponseEntity<Void> forgot(@Valid @RequestBody ForgotPasswordRequest request){
+        passwordService.forgot(request.email());
+        return ResponseEntity.accepted().build();
     }
 
     private ResponseCookie cookie(String name, String value, String path, Duration maxAge){

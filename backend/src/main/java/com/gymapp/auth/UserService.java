@@ -15,9 +15,11 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository repository;
+    private final PasswordService passwordService;
 
-    public UserService(UserRepository repository) {
+    public UserService(UserRepository repository, PasswordService passwordService) {
         this.repository = repository;
+        this.passwordService = passwordService;
     }
 
     @Transactional(readOnly = true)
@@ -37,8 +39,9 @@ public class UserService {
     @Transactional
     public UserResponse invite(String name, Email email, Role role){
         if(repository.existsByEmail(email)) throw new EmailAlreadyInUseException("Esse email ja esta em uso");
-         User user = User.invite(name, email, role);
-         repository.save(user);
+        User user = User.invite(name, email, role);
+        repository.save(user);
+        passwordService.issue(user, PasswordTokenPurpose.INVITE);
         return UserResponse.from(user);
     }
 
