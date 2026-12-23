@@ -4,6 +4,7 @@ import com.gymapp.auth.*;
 import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.domain.Cpf;
 import com.gymapp.shared.domain.Email;
+import com.gymapp.shared.error.InvalidDataException;
 import com.gymapp.shared.error.NotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -62,5 +63,35 @@ public class StudentService {
 
         student = studentRepository.searchByInstructor(viewer.id(), q == null ? "" : q, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
         return PageResponse.from(student);
+    }
+
+    @Transactional
+    public StudentResponse edit(UUID id, UpdateStudentRequest request){
+       Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+
+        student.updateProfile(request.birthDate(), request.phone(), request.healthNotes());
+
+        UserResponse user = userService.rename(student.getUserId(), request.name());
+
+        return StudentResponse.from(student, user);
+    }
+
+    @Transactional
+    public StudentResponse editInstructor(UUID id, UUID instructorId){
+        Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+
+        if(instructorId != null && !userService.isAssignableInstructor(instructorId)) throw new InvalidDataException("Esse instrutor não pode ser atribuído", "INVALID_INSTRUCTOR");
+
+        UserResponse user = userService.getMe(student.getUserId());
+
+        student.assignInstructor(instructorId);
+        return StudentResponse.from(student, user);
+    }
+
+    @Transactional
+    public void deactivate(UUID id){
+        Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+
+        userService.deactivate(student.getUserId());
     }
 }

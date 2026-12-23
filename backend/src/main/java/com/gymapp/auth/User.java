@@ -67,6 +67,11 @@ public class User {
         this.status = UserStatus.ACTIVE;
     }
 
+    public void rename(String name){
+        if(name == null || name.isBlank()) throw new InvalidDataException("O nome nao pode ser vazio", "INVALID_USER_NAME");
+        this.name = name;
+    }
+
     public void deactivate(){
         this.status = UserStatus.INACTIVE;
     }

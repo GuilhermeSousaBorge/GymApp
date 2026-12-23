@@ -64,6 +64,17 @@ public class Student {
         return new Student(userId,cpf, birthDate, phone, healthNotes);
     }
 
+    public void updateProfile(LocalDate birthDate, String phone, String healthNotes){
+        if(birthDate != null && birthDate.isAfter(LocalDate.now())) throw new InvalidDataException("A data de nascimento não pode ser maior que o dia de hoje", "INVALID_BIRTH_DATE");
+        this.phone = phone == null || phone.isBlank() ? null : phone;
+        this.healthNotes = healthNotes == null || healthNotes.isBlank() ? null : healthNotes;
+        this.birthDate = birthDate;
+    }
+
+    public void assignInstructor(UUID instructorId){
+        this.instructorId = instructorId;
+    }
+
     public UUID getId() {
         return id;
     }

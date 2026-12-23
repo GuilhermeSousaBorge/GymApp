@@ -21,6 +21,10 @@ import org.junit.jupiter.api.Test;
  * - birthDate não pode ser no futuro (code INVALID_BIRTH_DATE)
  * - phone e healthNotes em branco viram null (não guardar "" no banco)
  * - nasce sem instrutor (instructorId null)
+ *
+ * Parte 3 (mudanças, sem setters: métodos com nome de regra):
+ * - updateProfile(birthDate, phone, healthNotes): mesmas regras do cadastro
+ * - assignInstructor(instructorId): liga ao instrutor; null desliga
  */
 class StudentTest {
 
@@ -83,5 +87,52 @@ class StudentTest {
         assertThatThrownBy(() -> Student.register(USER_ID, CPF, LocalDate.now().plusDays(1), null, null))
                 .isInstanceOf(InvalidDataException.class)
                 .extracting("code").isEqualTo("INVALID_BIRTH_DATE");
+    }
+
+    // ------------------------------------------------------------------ parte 3
+
+    @Test
+    void atualizaPerfil() {
+        Student student = Student.register(USER_ID, CPF, null, null, null);
+
+        student.updateProfile(LocalDate.of(2000, 1, 2), "11988887777", "Joelho operado");
+
+        assertThat(student.getBirthDate()).isEqualTo(LocalDate.of(2000, 1, 2));
+        assertThat(student.getPhone()).isEqualTo("11988887777");
+        assertThat(student.getHealthNotes()).isEqualTo("Joelho operado");
+    }
+
+    @Test
+    void atualizarPerfilComBrancoLimpaOsCampos() {
+        Student student = Student.register(USER_ID, CPF, LocalDate.of(1995, 3, 10), "11999998888", "Asma");
+
+        student.updateProfile(null, "", "  ");
+
+        assertThat(student.getBirthDate()).isNull();
+        assertThat(student.getPhone()).isNull();
+        assertThat(student.getHealthNotes()).isNull();
+    }
+
+    @Test
+    void atualizarComNascimentoNoFuturoFalhaENaoMudaNada() {
+        Student student = Student.register(USER_ID, CPF, LocalDate.of(1995, 3, 10), "11999998888", null);
+
+        assertThatThrownBy(() -> student.updateProfile(LocalDate.now().plusDays(1), "000", null))
+                .isInstanceOf(InvalidDataException.class)
+                .extracting("code").isEqualTo("INVALID_BIRTH_DATE");
+        assertThat(student.getBirthDate()).isEqualTo(LocalDate.of(1995, 3, 10));
+        assertThat(student.getPhone()).isEqualTo("11999998888");
+    }
+
+    @Test
+    void atribuiEDesatribuiInstrutor() {
+        Student student = Student.register(USER_ID, CPF, null, null, null);
+        UUID instructor = UUID.randomUUID();
+
+        student.assignInstructor(instructor);
+        assertThat(student.getInstructorId()).isEqualTo(instructor);
+
+        student.assignInstructor(null);
+        assertThat(student.getInstructorId()).isNull();
     }
 }
