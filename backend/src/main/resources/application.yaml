@@ -41,6 +41,11 @@ app:
   mail:
     from: ${MAIL_FROM}
 
+  # Links de definir senha: convite vale 7 dias, "esqueci a senha" vale 1 hora
+  password-token:
+    invite-ttl: P7D
+    reset-ttl: PT1H
+
 # OpenAPI: JSON em /v3/api-docs (usado pelo "pnpm api:types") e tela em /swagger-ui
 springdoc:
   api-docs:
