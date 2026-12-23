@@ -67,6 +67,17 @@ describe("rotas públicas", () => {
   });
 });
 
+describe("links de e-mail", () => {
+  it.each(["/definir-senha?token=abc", "/esqueci-senha"])(
+    "%s abre mesmo com sessão no navegador",
+    async (path) => {
+      const response = await proxy(request(path, LOGGED_IN));
+
+      expect(getRedirectUrl(response)).toBeNull();
+    },
+  );
+});
+
 describe("matcher", () => {
   it("roda nas páginas", () => {
     expect(unstable_doesMiddlewareMatch({ config, url: "/alunos" })).toBe(true);

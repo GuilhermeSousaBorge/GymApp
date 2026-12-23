@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { login } from "../api";
 import { ApiError } from "@/lib/api/errors";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useId } from "react";
+import Link from "next/link";
 import { refreshSession } from "@/lib/api/client";
 
 function safeNext(value: string | null): string {
@@ -21,6 +22,8 @@ function safeNext(value: string | null): string {
 
 
 export const LoginForm = () => {
+    // useId: o Next mantém telas anteriores escondidas no DOM, ids fixos se repetiriam
+    const id = useId();
 
     const {register, handleSubmit, formState: {errors}, setError} = useForm<LoginFormData>({resolver: zodResolver(loginSchema)})
     const router = useRouter();
@@ -53,14 +56,15 @@ export const LoginForm = () => {
     if (checking) return null;
     return(
        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} noValidate>
-           <label htmlFor="email">E-mail</label>
-           <input type="email" id="email" {...register("email")} />
+           <label htmlFor={`${id}-email`}>E-mail</label>
+           <input type="email" id={`${id}-email`} {...register("email")} />
            {errors.email && <p data-field-error="email">{errors.email.message}</p>}
-           <label htmlFor="password">Senha</label>
-           <input type="password" id="password" {...register("password")} />
+           <label htmlFor={`${id}-password`}>Senha</label>
+           <input type="password" id={`${id}-password`} {...register("password")} />
            {errors.password && <p data-field-error="password">{errors.password.message}</p>}
            {mutation.error && <p role="alert">{mutation.error.message}</p>}
            <button type="submit" disabled={mutation.isPending}>Entrar</button>
+           <Link href="/esqueci-senha">Esqueci minha senha</Link>
        </form>
     )
 }

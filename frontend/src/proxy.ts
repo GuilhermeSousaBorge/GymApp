@@ -14,14 +14,10 @@ export const proxy = (request: NextRequest) => {
 
     const isPublicUrl = publicUrls.some(url => request.nextUrl.pathname.startsWith(url));
 
+    // Só o /login manda quem já está logado para a home. O link do e-mail
+    // (/definir-senha?token=...) precisa abrir mesmo com outra sessão no navegador.
     if(token && pathname === "/login"){
         const url = new URL("/", request.url);
-        return NextResponse.redirect(url);
-    }
-
-    if(token && isPublicUrl){
-        const url = new URL("/", request.url);
-        url.searchParams.set("next", pathname + request.nextUrl.search);
         return NextResponse.redirect(url);
     }
 
