@@ -167,7 +167,10 @@ class StudentUpdateTest {
                         { "instructorId": "%s" }
                         """.formatted(carlos.getId())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.instructorId").value(carlos.getId().toString()));
+                .andExpect(jsonPath("$.instructorId").value(carlos.getId().toString()))
+                // o resto da ficha continua sendo da aluna, não do instrutor
+                .andExpect(jsonPath("$.name").value("Maria Oliveira"))
+                .andExpect(jsonPath("$.email").value("maria@gymapp.com"));
 
         // agora o Carlos enxerga a Maria (escopo da parte 2)
         refresh();
