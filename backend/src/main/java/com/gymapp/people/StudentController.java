@@ -1,8 +1,15 @@
 package com.gymapp.people;
 
+import com.gymapp.auth.CurrentUser;
+import com.gymapp.shared.api.PageResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -19,9 +26,9 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<StudentResponse> getStudent(@PathVariable UUID id){
-        return ResponseEntity.ok(studentService.get(id));
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
+    public ResponseEntity<StudentResponse> getStudent(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id){
+        return ResponseEntity.ok(studentService.get(id, CurrentUser.from(jwt)));
     }
 
     @PostMapping
@@ -29,5 +36,14 @@ public class StudentController {
     public ResponseEntity<StudentResponse> create(@Valid @RequestBody CreateStudentRequest request){
         StudentResponse response = studentService.create(request);
         return ResponseEntity.created(URI.create("/api/students/" + response.id())).body(response);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
+    public ResponseEntity<PageResponse<StudentSummaryResponse>> list(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String q,
+            @PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(studentService.list(CurrentUser.from(jwt),q, pageable));
     }
 }

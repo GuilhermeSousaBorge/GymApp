@@ -1,12 +1,13 @@
 package com.gymapp.people;
 
-import com.gymapp.auth.Role;
-import com.gymapp.auth.User;
-import com.gymapp.auth.UserResponse;
-import com.gymapp.auth.UserService;
+import com.gymapp.auth.*;
+import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.domain.Cpf;
 import com.gymapp.shared.domain.Email;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,10 +38,29 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
-    public StudentResponse get(UUID id){
-        Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+    public StudentResponse get(UUID id, CurrentUser viewer){
+        Student student;
+        if(viewer.isAdmin()){
+            student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+            UserResponse user = userService.getMe(student.getUserId());
+            return StudentResponse.from(student, user);
+        }
+        student = studentRepository.findByIdAndInstructorId(id, viewer.id()).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
         UserResponse user = userService.getMe(student.getUserId());
-
         return StudentResponse.from(student, user);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<StudentSummaryResponse> list(CurrentUser viewer, String q, Pageable pageable){
+
+        Page<StudentSummaryResponse> student;
+
+        if(viewer.isAdmin()){
+            student = studentRepository.search(q == null ? "" : q, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+            return PageResponse.from(student);
+        }
+
+        student = studentRepository.searchByInstructor(viewer.id(), q == null ? "" : q, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+        return PageResponse.from(student);
     }
 }
