@@ -1,0 +1,34 @@
+import type { components } from "./schema";
+
+type Schemas = components["schemas"];
+
+// Os tipos vêm do schema.d.ts (pnpm api:types). O Required existe porque o
+// springdoc marca os campos de RESPOSTA como opcionais, mas o backend sempre
+// os envia. Os que podem mesmo vir nulos estão listados à parte.
+export type Student = Required<
+  Omit<Schemas["StudentResponse"], "instructorId" | "birthDate" | "phone" | "healthNotes">
+> & {
+  instructorId?: string | null;
+  birthDate?: string | null;
+  phone?: string | null;
+  healthNotes?: string | null;
+};
+
+export type StudentSummary = Required<Omit<Schemas["StudentSummaryResponse"], "instructorId">> & {
+  instructorId?: string | null;
+};
+
+export type User = Required<Schemas["UserResponse"]>;
+
+export type CreateStudentInput = Schemas["CreateStudentRequest"];
+export type UpdateStudentInput = Schemas["UpdateStudentRequest"];
+export type CreateInstructorInput = Schemas["CreateInstructorRequest"];
+
+// Genérico escrito à mão: o OpenAPI gera um tipo por lista, sem generics.
+export type PageResponse<T> = {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};

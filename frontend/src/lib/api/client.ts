@@ -129,11 +129,9 @@ async function execute<T>(
     throw await ApiError.from(response);
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json() as Promise<T>;
+  // 204 e 202 (ex.: "esqueci a senha") não têm corpo: não há JSON para ler
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export async function api<T>(

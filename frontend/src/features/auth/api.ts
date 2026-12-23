@@ -22,3 +22,11 @@ export const getMe = () => {
         method: "GET"
     })
 }
+
+export const setPassword = (data: { token: string; password: string }) => {
+    return api<void>("/api/auth/password/set", { method: "POST", body: data })
+}
+
+export const forgotPassword = (data: { email: string }) => {
+    return api<void>("/api/auth/password/forgot", { method: "POST", body: data })
+}
