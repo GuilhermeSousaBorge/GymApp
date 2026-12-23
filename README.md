@@ -30,6 +30,7 @@ cd frontend && pnpm install && pnpm dev     # App em http://localhost:3000
 | --- | --- |
 | [docs/arquitetura.md](docs/arquitetura.md) | Módulos, camadas, regras de código, autenticação e padrão da API |
 | [docs/dominio.md](docs/dominio.md) | Glossário, papéis e regras de negócio |
+| [docs/frontend.md](docs/frontend.md) | Telas, o que falta estilizar e limitações |
 | [docs/adr/](docs/adr/) | Decisões de arquitetura, uma por arquivo |
 | [AGENTS.md](AGENTS.md) | Como assistentes de IA devem trabalhar neste repositório |
 
