@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -59,5 +60,18 @@ public class UserService {
         return repository.findById(userId)
                 .map(user -> user.getRole() == Role.INSTRUCTOR && user.getStatus() != UserStatus.INACTIVE)
                 .orElse(false);
+    }
+
+    /** Lista os usuários de um papel (ex.: instrutores), com busca por nome ou e-mail. */
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> listByRole(Role role, String q, Pageable pageable){
+        Page<User> users = repository.searchByRole(role, q == null ? "" : q.trim(), pageable);
+        return PageResponse.from(users.map(UserResponse::from));
+    }
+
+    /** Busca sem lançar exceção: quem chama decide o que "não achou" significa. */
+    @Transactional(readOnly = true)
+    public Optional<UserResponse> find(UUID id){
+        return repository.findById(id).map(UserResponse::from);
     }
 }
