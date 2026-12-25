@@ -3,6 +3,7 @@
 import { PaginatedTable } from "@/components/data-table/paginated-table";
 import type { Role } from "@/features/auth/types";
 import { listUsers } from "../api";
+import PageHeader from "@/components/layout/page-header";
 
 const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Administrador",
@@ -13,8 +14,8 @@ const ROLE_LABEL: Record<Role, string> = {
 /** Só leitura: a API de usuários não tem busca nem edição. */
 export function UsersList() {
   return (
-    <div>
-      <h1>Usuários</h1>
+    <div className="flex flex-col gap-7">
+      <PageHeader title="Usuários"/>
       <PaginatedTable
         queryKey="users"
         fetchPage={listUsers}
