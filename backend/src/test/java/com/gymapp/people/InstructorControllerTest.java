@@ -45,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
  *                                   (User INSTRUCTOR, PENDING, sem senha; 409 EMAIL_ALREADY_IN_USE)
  * GET  /api/instructors?q=          PageResponse<UserResponse>, só INSTRUCTOR, por nome, busca nome/e-mail
  * POST /api/instructors/{id}/deactivate → 204; id que não é instrutor → 404 INSTRUCTOR_NOT_FOUND
+ * POST /api/instructors/{id}/reactivate → 204 (B13); id que não é instrutor → 404 INSTRUCTOR_NOT_FOUND
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -219,5 +220,53 @@ class InstructorControllerTest {
     private Cookie cookieOf(Role role) {
         User user = User.invite("Logado", new Email("logado-" + role.name().toLowerCase() + "@gymapp.com"), role);
         return new Cookie("access_token", tokenService.createAccessToken(user));
+    }
+
+    // ------------------------------------------------------------------ status e reativar (B13)
+
+    @Test
+    void listaMostraOStatusDeCadaInstrutor() throws Exception {
+        save("Carlos Instrutor", "carlos@gymapp.com", Role.INSTRUCTOR);
+        User denise = User.invite("Denise Instrutora", new Email("denise@gymapp.com"), Role.INSTRUCTOR);
+        denise.deactivate();
+        userRepository.save(denise);
+
+        mockMvc.perform(get("/api/instructors").cookie(cookieOf(Role.ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].status").value(contains("PENDING", "INACTIVE")));
+    }
+
+    @Test
+    void adminReativaInstrutor() throws Exception {
+        User carlos = User.invite("Carlos Instrutor", new Email("carlos@gymapp.com"), Role.INSTRUCTOR);
+        carlos.definePassword("{bcrypt}hash");
+        carlos.deactivate();
+        userRepository.save(carlos);
+
+        mockMvc.perform(post("/api/instructors/{id}/reactivate", carlos.getId()).with(csrf()).cookie(cookieOf(Role.ADMIN)))
+                .andExpect(status().isNoContent());
+
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(userRepository.findById(carlos.getId()).orElseThrow().getStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+
+    @Test
+    void reativarQuemNaoEInstrutorVolta404() throws Exception {
+        User ana = save("Ana Aluna", "ana@gymapp.com", Role.STUDENT);
+
+        mockMvc.perform(post("/api/instructors/{id}/reactivate", ana.getId()).with(csrf()).cookie(cookieOf(Role.ADMIN)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("INSTRUCTOR_NOT_FOUND"));
+    }
+
+    @Test
+    void instrutorEAlunoNaoReativamInstrutor() throws Exception {
+        User carlos = save("Carlos Instrutor", "carlos@gymapp.com", Role.INSTRUCTOR);
+
+        for (Role role : new Role[] {Role.INSTRUCTOR, Role.STUDENT}) {
+            mockMvc.perform(post("/api/instructors/{id}/reactivate", carlos.getId()).with(csrf()).cookie(cookieOf(role)))
+                    .andExpect(status().isForbidden());
+        }
     }
 }

@@ -72,6 +72,12 @@ public class UserService {
         return PageResponse.from(users.map(UserResponse::from));
     }
 
+    @Transactional
+    public void reactivate(UUID userId){
+        User user = repository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado", "USER_NOT_FOUND"));
+        user.reactivate();
+    }
+
     /** Busca sem lançar exceção: quem chama decide o que "não achou" significa. */
     @Transactional(readOnly = true)
     public Optional<UserResponse> find(UUID id){
