@@ -80,4 +80,42 @@ class UserTest {
         assertThat(user.getStatus()).isEqualTo(UserStatus.INACTIVE);
         assertThat(user.getPasswordHash()).isNull();
     }
+
+    // ------------------------------------------------------------------ reativar (B13)
+
+    @Test
+    void reativarQuemTemSenhaVoltaParaAtivo() {
+        User user = User.invite("Ana", new Email("ana@gymapp.com"), Role.STUDENT);
+        user.definePassword(HASH);
+        user.deactivate();
+
+        user.reactivate();
+
+        assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(user.getPasswordHash()).isEqualTo(HASH);
+    }
+
+    @Test
+    void reativarQuemNuncaDefiniuSenhaVoltaParaPendente() {
+        User user = User.invite("Ana", new Email("ana@gymapp.com"), Role.STUDENT);
+        user.deactivate();
+
+        user.reactivate();
+
+        assertThat(user.getStatus()).isEqualTo(UserStatus.PENDING);
+        assertThat(user.getPasswordHash()).isNull();
+    }
+
+    @Test
+    void reativarQuemNaoEstaInativoNaoMudaNada() {
+        User pendente = User.invite("Ana", new Email("ana@gymapp.com"), Role.STUDENT);
+        User ativo = User.invite("Bia", new Email("bia@gymapp.com"), Role.STUDENT);
+        ativo.definePassword(HASH);
+
+        pendente.reactivate();
+        ativo.reactivate();
+
+        assertThat(pendente.getStatus()).isEqualTo(UserStatus.PENDING);
+        assertThat(ativo.getStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
 }
