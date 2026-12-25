@@ -25,7 +25,7 @@ export const SetPasswordForm = () => {
 
     if (!token) {
         return (
-            <div>
+            <div className="flex flex-col gap-4.5">
                 <Message role="alert" variant="error">Link incompleto. Abra o link que chegou no seu e-mail.</Message>
                 <Link href="/esqueci-senha" className="self-center p-2.5 text-sm underline underline-offset-4">Pedir um link novo</Link>
             </div>
@@ -34,7 +34,7 @@ export const SetPasswordForm = () => {
 
     if (mutation.isSuccess) {
         return (
-            <div>
+            <div className="flex flex-col gap-4.5">
                 <Message role="status" variant="success">Senha definida com sucesso.</Message>
                 <Link href="/login" className="self-center p-2.5 text-sm underline underline-offset-4">Ir para o login</Link>
             </div>
@@ -59,9 +59,13 @@ export const SetPasswordForm = () => {
                 error={errors.confirmation?.message}
                 {...register("confirmation")}
             />
-            {message && <Message role="alert" variant="error">{message}</Message>}
+            {message && (
+                <Message role="alert" variant="error">
+                    {message}
+                    <Link href="/esqueci-senha" className="block font-medium underline underline-offset-4">Pedir um link novo</Link>
+                </Message>
+            )}
             <Button type="submit" disabled={mutation.isPending}>Salvar senha</Button>
-            <Link href="/esqueci-senha" className="self-center p-2.5 text-sm underline underline-offset-4">Pedir um link novo</Link>
         </form>
     );
 };

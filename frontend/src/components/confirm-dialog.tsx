@@ -18,7 +18,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, onCon
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="destructive" disabled={disabled} />}>
+      <AlertDialogTrigger render={<Button variant="outline" className="border-destructive text-destructive hover:bg-destructive/5 hover:text-destructive" disabled={disabled} />}>
         {trigger}
       </AlertDialogTrigger>
       <AlertDialogContent>

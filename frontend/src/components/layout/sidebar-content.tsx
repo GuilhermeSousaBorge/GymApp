@@ -26,7 +26,7 @@ export default function SidebarContent({ me, onNavigate }: Props) {
     return(
         <div className="flex flex-col h-full gap-6 p-6">
             <p className="px-3.5 font-heading text-3xl font-bold">GYMAPP</p>
-            <nav>
+            <nav className="flex flex-col gap-1">
                 {menuFor(me.role).map((item) => (
                     <Link 
                         key={item.href}

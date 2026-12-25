@@ -54,15 +54,15 @@ export function StudentDetail() {
       {isAdmin && (
         // key: trocar de aluno recria os formulários, sem mensagem do anterior
         <div key={data.id} className="flex flex-col gap-7">
-          <Section title="Editar dados" description="Só o nome é obrigatório">
+          <Section title="Editar dados" description="Só o nome é obrigatório.">
             <EditStudentForm student={data} />
           </Section>
-          <Section title="Instrutor" description="A troca é salva na hora">
+          <Section title="Instrutor" description="A troca é salva na hora.">
             <InstructorSelect student={data} />
           </Section>
           <Section
             title="Acesso"
-            description="Desativar tira o acesso ao sistema"
+            description="A pessoa perde o acesso ao sistema."
           >
             <DeactivateStudent student={data} />
           </Section>

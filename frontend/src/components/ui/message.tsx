@@ -9,7 +9,7 @@ type Props = {
 const STYLE = {
     success: "bg-success/5 text-success",
     error: "bg-destructive/5 text-destructive",
-    empty: "text-center text-muted-foreground"
+    empty: "bg-muted py-7 text-center text-muted-foreground"
 }
 
 export default function Message({variant, role, children} : Props){

@@ -25,7 +25,7 @@ export const ForgotPasswordForm = () => {
     if (mutation.isSuccess) {
         // mensagem neutra de propósito: não revela quais e-mails têm cadastro
         return (
-            <div>
+            <div className="flex flex-col gap-4.5">
                 <Message role="status" variant="success">Se este e-mail tiver cadastro, você vai receber um link para criar uma senha nova.</Message>
                 <Link href="/login" className="self-center p-2.5 text-sm underline underline-offset-4">Voltar para o login</Link>
             </div>

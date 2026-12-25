@@ -22,9 +22,15 @@ export function StudentsList() {
         rowKey={(student) => student.id}
         searchLabel="Buscar por nome ou e-mail"
         columns={[
-          { header: "Nome", cell: (student) => <Link href={`/alunos/${student.id}`} className="font-medium underline underline-offset-4">{student.name}</Link> },
+          { header: "Nome", cell: (student) => (
+            <>
+              <Link href={`/alunos/${student.id}`} className="font-medium underline underline-offset-4">{student.name}</Link>
+              {/* no celular a coluna de e-mail some, então ele vem abaixo do nome */}
+              <span className="block text-sm text-muted-foreground sm:hidden">{student.email}</span>
+            </>
+          ) },
           { header: "E-mail", cell: (student) => student.email, className: "hidden sm:table-cell" },
-          { header: "CPF", cell: (student) => student.cpf, className: "hidden md:table-cell" },
+          { header: "CPF", cell: (student) => student.cpf, className: "hidden tabular-nums md:table-cell" },
         ]}
       />
     </div>

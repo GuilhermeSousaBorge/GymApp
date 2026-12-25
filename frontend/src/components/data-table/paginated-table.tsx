@@ -153,7 +153,7 @@ export function PaginatedTable<T>({
           </div>
           <nav
             aria-label="Paginação"
-            className="flex flex-wrap items-center justify-between gap-3"
+            className="flex items-center justify-between gap-2 sm:justify-end"
           >
             <Button
               type="button"
@@ -163,7 +163,7 @@ export function PaginatedTable<T>({
             >
               Anterior
             </Button>
-            <span className="flex items-center text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground sm:order-first sm:mr-auto">
               Página {page + 1} de {query.data.totalPages} (
               {query.data.totalElements} no total)
             </span>
