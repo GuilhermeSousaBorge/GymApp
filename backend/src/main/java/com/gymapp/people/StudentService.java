@@ -94,4 +94,10 @@ public class StudentService {
 
         userService.deactivate(student.getUserId());
     }
+
+    @Transactional
+    public void reactivate(UUID id){
+        Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+        userService.reactivate(student.getUserId());
+    }
 }

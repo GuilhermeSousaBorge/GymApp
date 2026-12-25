@@ -14,7 +14,7 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     boolean existsByCpf(Cpf cpf);
 
     @Query("""
-    select new com.gymapp.people.StudentSummaryResponse(s.id, u.name, u.email, s.cpf, s.instructorId)
+    select new com.gymapp.people.StudentSummaryResponse(s.id, u.name, u.email, s.cpf, s.instructorId, u.status)
     from Student s join com.gymapp.auth.User u on u.id = s.userId
     where lower(u.name) like lower(concat('%', :q, '%'))
     or lower(cast(u.email as string)) like lower(concat('%', :q, '%'))
@@ -23,7 +23,7 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     Page<StudentSummaryResponse> search(String q, Pageable pageable);
 
     @Query("""
-    select new com.gymapp.people.StudentSummaryResponse(s.id, u.name, u.email, s.cpf, s.instructorId)
+    select new com.gymapp.people.StudentSummaryResponse(s.id, u.name, u.email, s.cpf, s.instructorId, u.status)
     from Student s join com.gymapp.auth.User u on u.id = s.userId
     where s.instructorId = :instructorId and (lower(u.name) like lower(concat('%', :q, '%'))
     or lower(cast(u.email as string)) like lower(concat('%', :q, '%')))

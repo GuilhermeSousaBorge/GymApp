@@ -1,6 +1,7 @@
 package com.gymapp.people;
 
 import com.gymapp.auth.UserResponse;
+import com.gymapp.auth.UserStatus;
 import com.gymapp.shared.domain.Cpf;
 import com.gymapp.shared.domain.Email;
 
@@ -16,7 +17,8 @@ public record StudentResponse(
         String cpf,
         LocalDate birthDate,
         String phone,
-        String healthNotes
+        String healthNotes,
+        UserStatus status
 ) {
 
     public static StudentResponse from(Student student, UserResponse user){
@@ -29,7 +31,8 @@ public record StudentResponse(
                 student.getCpf().formatted(),
                 student.getBirthDate(),
                 student.getPhone(),
-                student.getHealthNotes()
+                student.getHealthNotes(),
+                user.status()
         );
     }
 }

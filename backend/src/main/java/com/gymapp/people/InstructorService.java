@@ -39,9 +39,20 @@ public class InstructorService {
 
     @Transactional
     public void deactivate(UUID id){
-        userService.find(id)
+        UserResponse user = find(id);
+        userService.deactivate(user.id());
+    }
+
+    @Transactional
+    public void reactivate(UUID id){
+        UserResponse user = find(id);
+        userService.reactivate(user.id());
+    }
+
+    @Transactional
+    private UserResponse find(UUID id){
+        return userService.find(id)
                 .filter(user -> user.role() == Role.INSTRUCTOR)
                 .orElseThrow(() -> new NotFoundException("Instrutor não encontrado", "INSTRUCTOR_NOT_FOUND"));
-        userService.deactivate(id);
     }
 }

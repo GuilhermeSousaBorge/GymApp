@@ -76,6 +76,11 @@ public class User {
         this.status = UserStatus.INACTIVE;
     }
 
+    public void reactivate(){
+        if(this.status != UserStatus.INACTIVE) return;
+        this.status = this.passwordHash == null ? UserStatus.PENDING : UserStatus.ACTIVE;
+    }
+
     public UUID getId() {
         return id;
     }

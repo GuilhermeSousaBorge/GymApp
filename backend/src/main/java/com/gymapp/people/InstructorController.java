@@ -47,4 +47,10 @@ public class InstructorController {
         instructorService.deactivate(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{id}/reactivate")
+    public ResponseEntity<Void> reactivate(@PathVariable UUID id){
+        instructorService.reactivate(id);
+        return ResponseEntity.noContent().build();
+    }
 }

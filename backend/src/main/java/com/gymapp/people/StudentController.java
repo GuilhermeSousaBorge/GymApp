@@ -4,7 +4,6 @@ import com.gymapp.auth.CurrentUser;
 import com.gymapp.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -63,6 +62,13 @@ public class StudentController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deactivateStudent(@PathVariable UUID id){
         studentService.deactivate(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/reactivate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> reactivate(@PathVariable UUID id){
+        studentService.reactivate(id);
         return ResponseEntity.noContent().build();
     }
 }

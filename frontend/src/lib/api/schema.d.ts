@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/students/{id}/deactivate": {
         parameters: {
             query?: never;
@@ -78,6 +94,22 @@ export interface paths {
         get: operations["list_1"];
         put?: never;
         post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instructors/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reactivate_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -253,6 +285,8 @@ export interface components {
             birthDate?: string;
             phone?: string;
             healthNotes?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "INACTIVE";
         };
         AssignInstructorRequest: {
             /** Format: uuid */
@@ -278,6 +312,8 @@ export interface components {
             email?: string;
             /** @enum {string} */
             role?: "ADMIN" | "INSTRUCTOR" | "STUDENT";
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "INACTIVE";
         };
         SetPasswordRequest: {
             token: string;
@@ -327,6 +363,8 @@ export interface components {
             cpf?: string;
             /** Format: uuid */
             instructorId?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "INACTIVE";
         };
         CsrfToken: {
             headerName?: string;
@@ -463,6 +501,26 @@ export interface operations {
             };
         };
     };
+    reactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     deactivateStudent: {
         parameters: {
             query?: never;
@@ -527,6 +585,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["UserResponse"];
                 };
+            };
+        };
+    };
+    reactivate_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
