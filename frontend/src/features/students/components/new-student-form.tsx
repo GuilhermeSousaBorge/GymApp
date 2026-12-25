@@ -1,6 +1,5 @@
 "use client"
 
-import { useId } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -12,6 +11,9 @@ import { maskCpf } from "../cpf";
 import { profileInput } from "../profile";
 import { CreateStudentFormData, createStudentSchema, UpdateStudentFormData } from "../schemas";
 import { ProfileFields } from "./profile-fields";
+import Message from "@/components/ui/message";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 const FIELD_BY_CODE = {
   CPF_ALREADY_IN_USE: "cpf",
@@ -23,8 +25,7 @@ const FIELD_BY_CODE = {
 const EMPTY = { name: "", email: "", cpf: "", birthDate: "", phone: "", healthNotes: "" };
 
 export function NewStudentForm() {
-  // useId: o Next mantém telas anteriores escondidas no DOM, ids fixos se repetiriam
-  const id = useId();
+
   const router = useRouter();
   const queryClient = useQueryClient();
   const { register, handleSubmit, setError, reset, formState: { errors } } =
@@ -49,22 +50,27 @@ export function NewStudentForm() {
       onSubmit={handleSubmit((data) =>
         mutation.mutate({ name: data.name, email: data.email, cpf: data.cpf, ...profileInput(data) }),
       )}
+      className="flex max-w-xl flex-col gap-4.5"
     >
-      <label htmlFor={`${id}-email`}>E-mail</label>
-      <input id={`${id}-email`} type="email" {...register("email")} />
-      {errors.email && <p data-field-error="email">{errors.email.message}</p>}
+      <Field 
+        label="E-mail"
+        type="email"
+        autoComplete="off"
+        error={errors.email?.message}
+        {...register("email")}
+      />
 
-      <label htmlFor={`${id}-cpf`}>CPF</label>
-      <input
-        id={`${id}-cpf`}
+      <Field 
+        label="CPF"
+        autoComplete="off"
         inputMode="numeric"
+        error={errors.cpf?.message}
         {...register("cpf", {
           onChange: (event) => {
             event.target.value = maskCpf(event.target.value);
           },
         })}
       />
-      {errors.cpf && <p data-field-error="cpf">{errors.cpf.message}</p>}
 
       {/* os campos em comum são um subconjunto do formulário de cadastro */}
       <ProfileFields
@@ -72,8 +78,8 @@ export function NewStudentForm() {
         errors={errors as FieldErrors<UpdateStudentFormData>}
       />
 
-      {message && <p role="alert">{message}</p>}
-      <button type="submit" disabled={mutation.isPending}>Cadastrar aluno</button>
+      {message && <Message role="alert" variant="error">{message}</Message>}
+      <Button type="submit" disabled={mutation.isPending} className="self-start">Cadastrar aluno</Button>
     </form>
   );
 }

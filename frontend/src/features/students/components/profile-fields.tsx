@@ -1,7 +1,7 @@
-import { useId } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
 import type { UpdateStudentFormData } from "../schemas";
+import { Field, TextareaField } from "@/components/ui/field";
 
 type Props = {
   register: UseFormRegister<UpdateStudentFormData>;
@@ -10,25 +10,40 @@ type Props = {
 
 /** Nome + dados opcionais: iguais no cadastro e na edição. */
 export function ProfileFields({ register, errors }: Props) {
-  // useId: o Next mantém telas anteriores escondidas no DOM, ids fixos se repetiriam
-  const id = useId();
+
   return (
     <>
-      <label htmlFor={`${id}-name`}>Nome</label>
-      <input id={`${id}-name`} {...register("name")} />
-      {errors.name && <p data-field-error="name">{errors.name.message}</p>}
+      <Field
+        label="Nome"
+        autoComplete="off"
+        error={errors.name?.message}
+        {...register("name")}
+      />
 
-      <label htmlFor={`${id}-birthDate`}>Data de nascimento</label>
-      <input id={`${id}-birthDate`} type="date" {...register("birthDate")} />
-      {errors.birthDate && <p data-field-error="birthDate">{errors.birthDate.message}</p>}
+      <div className="grid gap-4.5 sm:grid-cols-2">
+        <Field
+          label="Data de nascimento"
+          type="date"
+          autoComplete="off"
+          error={errors.birthDate?.message}
+          {...register("birthDate")}
+        />
 
-      <label htmlFor={`${id}-phone`}>Telefone</label>
-      <input id={`${id}-phone`} type="tel" {...register("phone")} />
-      {errors.phone && <p data-field-error="phone">{errors.phone.message}</p>}
+        <Field
+          label="Telefone"
+          type="tel"
+          autoComplete="off"
+          error={errors.phone?.message}
+          {...register("phone")}
+        />
+      </div>
 
-      <label htmlFor={`${id}-healthNotes`}>Observações de saúde</label>
-      <textarea id={`${id}-healthNotes`} {...register("healthNotes")} />
-      {errors.healthNotes && <p data-field-error="healthNotes">{errors.healthNotes.message}</p>}
+      <TextareaField
+        label="Observações de saúde"
+        rows={3}
+        error={errors.healthNotes?.message}
+        {...register("healthNotes")}
+      />
     </>
   );
 }

@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Student } from "@/lib/api/types";
 import { formMessage } from "@/lib/forms/apply-api-error";
 import { deactivateStudent } from "../api";
+import Message from "@/components/ui/message";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export function DeactivateStudent({ student }: { student: Student }) {
   const queryClient = useQueryClient();
@@ -16,18 +18,18 @@ export function DeactivateStudent({ student }: { student: Student }) {
   const message = formMessage(mutation.error);
 
   return (
-    <div>
-      <button
-        type="button"
+    <div className="flex flex-col items-start gap-4.5">
+      <ConfirmDialog
+        trigger="Desativar aluno"
+        confirmLabel="Desativar"
         disabled={mutation.isPending}
-        onClick={() => {
-          if (window.confirm(`Desativar ${student.name}? A pessoa perde o acesso ao sistema.`)) mutation.mutate();
-        }}
-      >
-        Desativar aluno
-      </button>
-      {mutation.isSuccess && <p role="status">Aluno desativado.</p>}
-      {message && <p role="alert">{message}</p>}
+        title={`Desativar ${student.name}?`}
+        description="A pessoa perde o acesso ao sistema."
+        onConfirm={() => mutation.mutate()}
+
+      />
+      {mutation.isSuccess && <Message role="status" variant="success">Aluno desativado.</Message>}
+      {message && <Message role="alert" variant="error">{message}</Message>}
     </div>
   );
 }

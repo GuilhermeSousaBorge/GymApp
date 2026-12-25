@@ -1,23 +1,23 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
+ 
 import { fakeApi, json, problem, renderWithQuery } from "@/test/fake-api";
 import { NewStudentForm } from "./new-student-form";
 import { StudentDetail } from "./student-detail";
-
+ 
 /** F6: cadastro e detalhe do aluno. */
-
+ 
 const navigation = vi.hoisted(() => {
   const push = vi.fn();
   return { push, router: { push, replace: () => {} } };
 });
-
+ 
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation.router,
   useParams: () => ({ id: "s1" }),
 }));
-
+ 
 const student = {
   id: "s1",
   userId: "u1",
@@ -29,9 +29,9 @@ const student = {
   phone: "11999990000",
   healthNotes: null,
 };
-
+ 
 const me = (role: string) => json(200, { id: "me", name: "Logado", email: "l@gymapp.com", role });
-
+ 
 const instructors = () =>
   json(200, {
     content: [{ id: "i1", name: "Carlos", email: "c@gymapp.com", role: "INSTRUCTOR" }],
@@ -40,43 +40,43 @@ const instructors = () =>
     totalElements: 1,
     totalPages: 1,
   });
-
+ 
 beforeEach(() => navigation.push.mockReset());
-
+ 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
+ 
 async function fillNewStudent() {
   await userEvent.type(screen.getByLabelText("E-mail"), "ana@gymapp.com");
   await userEvent.type(screen.getByLabelText("CPF"), "52998224725");
   await userEvent.type(screen.getByLabelText("Nome"), "Ana Souza");
   await userEvent.click(screen.getByRole("button", { name: "Cadastrar aluno" }));
 }
-
+ 
 describe("NewStudentForm", () => {
   it("cadastra sem mandar campos vazios e abre o aluno", async () => {
     const calls = fakeApi(() => json(201, student));
     renderWithQuery(<NewStudentForm />);
-
+ 
     await fillNewStudent();
-
+ 
     await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/alunos/s1"));
     expect(calls[0].body).toEqual({ name: "Ana Souza", email: "ana@gymapp.com", cpf: "529.982.247-25" });
   });
-
+ 
   it("CPF repetido aparece no campo CPF", async () => {
     fakeApi(() => problem(409, "CPF_ALREADY_IN_USE", "O cpf já está em uso"));
     renderWithQuery(<NewStudentForm />);
-
+ 
     await fillNewStudent();
-
+ 
     expect(await screen.findByText("O cpf já está em uso")).toHaveAttribute("data-field-error", "cpf");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
-
+ 
 describe("StudentDetail", () => {
   it("ADMIN edita, e apagar o telefone o tira do PUT", async () => {
     const calls = fakeApi((url) => {
@@ -85,10 +85,10 @@ describe("StudentDetail", () => {
       return json(200, student);
     });
     renderWithQuery(<StudentDetail />);
-
+ 
     await userEvent.clear(await screen.findByLabelText("Telefone"));
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-
+ 
     expect(await screen.findByRole("status")).toHaveTextContent("Dados salvos");
     expect(calls.find((c) => c.method === "PUT")).toEqual({
       url: "/api/students/s1",
@@ -96,7 +96,7 @@ describe("StudentDetail", () => {
       body: { name: "Ana Souza", birthDate: "2000-05-10" },
     });
   });
-
+ 
   it("ADMIN escolhe o instrutor", async () => {
     const calls = fakeApi((url) => {
       if (url === "/api/me") return me("ADMIN");
@@ -104,9 +104,9 @@ describe("StudentDetail", () => {
       return json(200, student);
     });
     renderWithQuery(<StudentDetail />);
-
+ 
     await userEvent.selectOptions(await screen.findByLabelText("Instrutor responsável"), "Carlos");
-
+ 
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PUT")).toEqual({
         url: "/api/students/s1/instructor",
@@ -115,20 +115,38 @@ describe("StudentDetail", () => {
       }),
     );
   });
-
+ 
+  it("ADMIN desativa depois de confirmar no diálogo", async () => {
+    const calls = fakeApi((url, method) => {
+      if (url === "/api/me") return me("ADMIN");
+      if (url.startsWith("/api/instructors")) return instructors();
+      return method === "POST" ? new Response(null, { status: 204 }) : json(200, student);
+    });
+    renderWithQuery(<StudentDetail />);
+ 
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar aluno" }));
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    const dialog = await screen.findByRole("alertdialog", { name: "Desativar Ana Souza?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Desativar" }));
+ 
+    expect(await screen.findByText("Aluno desativado.")).toHaveAttribute("role", "status");
+    expect(calls.some((c) => c.url === "/api/students/s1/deactivate" && c.method === "POST")).toBe(true);
+  });
+ 
   it("INSTRUCTOR só lê: sem formulário e sem desativar", async () => {
     fakeApi((url) => (url === "/api/me" ? me("INSTRUCTOR") : json(200, student)));
     renderWithQuery(<StudentDetail />);
-
+ 
     expect(await screen.findByText("10/05/2000")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Desativar aluno" })).not.toBeInTheDocument();
   });
-
+ 
   it("aluno que não existe (ou não é seu) mostra o erro", async () => {
     fakeApi((url) => (url === "/api/me" ? me("INSTRUCTOR") : problem(404, "STUDENT_NOT_FOUND", "Estudante não encontrado")));
     renderWithQuery(<StudentDetail />);
-
+ 
     expect(await screen.findByRole("alert")).toHaveTextContent("Estudante não encontrado");
   });
 });
+ 
