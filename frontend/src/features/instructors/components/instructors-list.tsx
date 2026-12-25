@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -6,23 +6,32 @@ import Link from "next/link";
 import { PaginatedTable } from "@/components/data-table/paginated-table";
 import { formMessage } from "@/lib/forms/apply-api-error";
 import { deactivateInstructor, listInstructors } from "../api";
+import PageHeader from "@/components/layout/page-header";
+import { buttonVariants } from "@/components/ui/button";
+import Message from "@/components/ui/message";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export function InstructorsList() {
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: ({ id }: { id: string; name: string }) => deactivateInstructor(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["instructors"] }),
+    mutationFn: ({ id }: { id: string; name: string }) =>
+      deactivateInstructor(id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["instructors"] }),
   });
 
   const message = formMessage(mutation.error);
 
   return (
-    <div>
-      <h1>Instrutores</h1>
-      <Link href="/instrutores/novo">Novo instrutor</Link>
+    <div className="flex flex-col gap-7">
+      <PageHeader title="Instrutores">
+        <Link href="/instrutores/novo" className={buttonVariants()}>Novo instrutor</Link> 
+      </PageHeader>
       {/* a API ainda não devolve o status, então a linha não muda depois de desativar */}
-      {mutation.isSuccess && <p role="status">{mutation.variables.name} foi desativado(a).</p>}
-      {message && <p role="alert">{message}</p>}
+      {mutation.isSuccess && (
+        <Message role="status" variant="success">{mutation.variables.name} foi desativado(a).</Message>
+      )}
+      {message && <Message role="alert" variant="error">{message}</Message>}
       <PaginatedTable
         queryKey="instructors"
         fetchPage={listInstructors}
@@ -34,17 +43,14 @@ export function InstructorsList() {
           {
             header: "Ações",
             cell: (instructor) => (
-              <button
-                type="button"
+              <ConfirmDialog 
+                trigger="Desativar"
+                confirmLabel="Desativar"
                 disabled={mutation.isPending}
-                onClick={() => {
-                  if (window.confirm(`Desativar ${instructor.name}? A pessoa perde o acesso ao sistema.`)) {
-                    mutation.mutate(instructor);
-                  }
-                }}
-              >
-                Desativar
-              </button>
+                title={`Desativar ${instructor.name}?`}
+                description="A pessoa perde o acesso ao sistema."
+                onConfirm={() => mutation.mutate(instructor)}
+              />
             ),
           },
         ]}

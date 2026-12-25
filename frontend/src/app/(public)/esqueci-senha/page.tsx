@@ -2,9 +2,9 @@ import { ForgotPasswordForm } from "@/features/auth/components/forgot-password-f
 
 export default function ForgotPasswordPage() {
   return (
-    <main>
-      <h1>Esqueci a senha</h1>
+    <>
+      <h1 className="font-heading text-4xl font-bold">Esqueci a senha</h1>
       <ForgotPasswordForm />
-    </main>
+    </>
   );
 }

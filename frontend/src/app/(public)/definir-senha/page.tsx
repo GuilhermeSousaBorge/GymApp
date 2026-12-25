@@ -3,12 +3,11 @@ import { Suspense } from "react";
 
 export default function SetPasswordPage() {
   return (
-    <main>
-      <h1>Definir senha</h1>
-      {/* useSearchParams precisa de Suspense */}
+    <>
+      <h1 className="font-heading text-4xl font-bold">Definir senha</h1>
       <Suspense>
         <SetPasswordForm />
       </Suspense>
-    </main>
+    </>
   );
 }

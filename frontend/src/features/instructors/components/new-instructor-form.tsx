@@ -1,6 +1,5 @@
 "use client"
 
-import { useId } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -9,12 +8,13 @@ import { useForm } from "react-hook-form";
 import { applyApiError, formMessage } from "@/lib/forms/apply-api-error";
 import { createInstructor } from "../api";
 import { CreateInstructorFormData, createInstructorSchema } from "../schemas";
+import Message from "@/components/ui/message";
+import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 const FIELD_BY_CODE = { EMAIL_ALREADY_IN_USE: "email", INVALID_EMAIL: "email" } as const;
 
 export function NewInstructorForm() {
-  // useId: o Next mantém telas anteriores escondidas no DOM, ids fixos se repetiriam
-  const id = useId();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { register, handleSubmit, setError, reset, formState: { errors } } =
@@ -36,15 +36,24 @@ export function NewInstructorForm() {
   const message = formMessage(mutation.error, FIELD_BY_CODE);
 
   return (
-    <form noValidate onSubmit={handleSubmit((data) => mutation.mutate(data))}>
-      <label htmlFor={`${id}-name`}>Nome</label>
-      <input id={`${id}-name`} {...register("name")} />
-      {errors.name && <p data-field-error="name">{errors.name.message}</p>}
-      <label htmlFor={`${id}-email`}>E-mail</label>
-      <input id={`${id}-email`} type="email" {...register("email")} />
-      {errors.email && <p data-field-error="email">{errors.email.message}</p>}
-      {message && <p role="alert">{message}</p>}
-      <button type="submit" disabled={mutation.isPending}>Cadastrar instrutor</button>
+    <form noValidate onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex max-w-xl flex-col gap-4.5">
+      <Field 
+        label="Nome"
+        autoComplete="off"
+        error={errors.name?.message}
+        {...register("name")}
+      />
+
+      <Field 
+        label="E-mail"
+        type="email"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register("email")}
+      />
+
+      {message && <Message role="alert" variant="error">{message}</Message>}
+      <Button type="submit" disabled={mutation.isPending} className="self-start">Cadastrar instrutor</Button>
     </form>
   );
 }

@@ -10,6 +10,8 @@ import { updateStudent } from "../api";
 import { profileInput } from "../profile";
 import { UpdateStudentFormData, updateStudentSchema } from "../schemas";
 import { ProfileFields } from "./profile-fields";
+import Message from "@/components/ui/message";
+import { Button } from "@/components/ui/button";
 
 export function EditStudentForm({ student }: { student: Student }) {
   const queryClient = useQueryClient();
@@ -37,11 +39,11 @@ export function EditStudentForm({ student }: { student: Student }) {
   const message = formMessage(mutation.error);
 
   return (
-    <form noValidate onSubmit={handleSubmit((data) => mutation.mutate(data))}>
+    <form noValidate onSubmit={handleSubmit((data) => mutation.mutate(data))} className="flex flex-col gap-4.5">
       <ProfileFields register={register} errors={errors} />
-      {message && <p role="alert">{message}</p>}
-      {mutation.isSuccess && <p role="status">Dados salvos.</p>}
-      <button type="submit" disabled={mutation.isPending}>Salvar</button>
+      {message && <Message role="alert" variant="error">{message}</Message>}
+      {mutation.isSuccess && <Message role="status" variant="success">Dados salvos.</Message>}
+      <Button type="submit" disabled={mutation.isPending} className="self-start">Salvar</Button>
     </form>
   );
 }

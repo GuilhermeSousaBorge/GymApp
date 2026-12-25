@@ -1,6 +1,6 @@
-# Frontend: telas e o que falta estilizar
+# Frontend: telas e padrões visuais
 
-As telas da Fase 1 funcionam, mas estão **sem estilo**: só HTML semântico. Este documento é o mapa para estilizar depois.
+As telas da Fase 1 estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
 
 ## Telas
 
@@ -9,7 +9,7 @@ As telas da Fase 1 funcionam, mas estão **sem estilo**: só HTML semântico. Es
 | `/login` | público | `features/auth/components/login-form.tsx` |
 | `/definir-senha?token=` | público (link do e-mail) | `features/auth/components/set-password-form.tsx` |
 | `/esqueci-senha` | público | `features/auth/components/forgot-password-form.tsx` |
-| `/` | logado | `app/(app)/page.tsx` (só o título, falta conteúdo) |
+| `/` | logado (conteúdo muda por papel) | `features/home/components/home.tsx` |
 | `/alunos` | ADMIN, INSTRUCTOR | `features/students/components/students-list.tsx` |
 | `/alunos/novo` | ADMIN | `features/students/components/new-student-form.tsx` |
 | `/alunos/[id]` | ADMIN edita, INSTRUCTOR só lê | `features/students/components/student-detail.tsx` |
@@ -17,27 +17,46 @@ As telas da Fase 1 funcionam, mas estão **sem estilo**: só HTML semântico. Es
 | `/instrutores/novo` | ADMIN | `features/instructors/components/new-instructor-form.tsx` |
 | `/usuarios` | ADMIN | `features/users/components/users-list.tsx` |
 
-## Por onde começar a estilizar
+A página de início mostra os totais e os atalhos de cadastro para o ADMIN, só o total dos próprios alunos para o INSTRUCTOR e um aviso para o STUDENT.
 
-A ordem abaixo dá mais resultado com menos trabalho.
+## Cores e letras
 
-1. **Layout** (`components/layout/app-shell.tsx`): cabeçalho, menu (marcar o item atual com `usePathname`), nome e botão Sair, largura do `<main>`.
-2. **Tabela** (`components/data-table/paginated-table.tsx`): um só lugar estiliza as três listas (busca, tabela, paginação, vazio, carregando).
-3. **Formulários**: todos seguem o mesmo desenho (`label`, `input`, erro). Vale criar um componente `Field` em `components/ui/` e usar em todos. `features/students/components/profile-fields.tsx` já é compartilhado entre cadastro e edição.
-4. **Telas públicas** (login, definir senha, esqueci a senha): um layout centralizado em `app/(public)/layout.tsx` resolve as três.
-5. **Confirmações**: desativar usa `window.confirm`. Dá para trocar por um diálogo (o `@base-ui/react` já está instalado).
+As cores e o raio ficam em `app/globals.css`, como variáveis do tema.
 
-Ganchos que já existem no HTML:
+| Variável | Cor | Uso |
+| --- | --- | --- |
+| `primary` | `#ffb900` | ação principal e item atual do menu |
+| `foreground` | `#1c1917` | texto e anel de foco |
+| `muted` | `#f5f5f4` | menu, cabeçalho da tabela e fundos de apoio |
+| `muted-foreground` | `#57534e` | texto de apoio |
+| `input` | `#8a827b` | borda de campo e de botão secundário |
+| `destructive` | `#b91c1c` | erro e desativar |
+| `success` | `#166534` | confirmação |
 
-- `p[data-field-error]`: erro de um campo.
-- `[role="alert"]`: erro geral. `[role="status"]`: sucesso.
-- `components/ui/button.tsx` (shadcn) está pronto e ainda não é usado.
+Títulos usam Barlow Condensed 700 (classe `font-heading`). O resto usa Geist.
+
+## Peças compartilhadas
+
+Use estas antes de criar uma nova (caminhos em `frontend/src/components/`).
+
+| Peça | Para quê |
+| --- | --- |
+| `layout/app-shell.tsx` e `layout/sidebar-content.tsx` | menu lateral; no celular vira um painel aberto pelo botão "Menu" |
+| `layout/page-header.tsx` | título da página e ação principal |
+| `data-table/paginated-table.tsx` | busca, tabela, paginação, carregando, erro e vazio |
+| `ui/field.tsx` | `Field`, `TextareaField` e `SelectField`, com rótulo e erro |
+| `ui/message.tsx` | mensagem de erro, sucesso ou lista vazia |
+| `ui/button.tsx` | botões; para um link com cara de botão, use `buttonVariants()` |
+| `confirm-dialog.tsx` | confirmação antes de desativar |
+
+As três telas públicas dividem o layout `app/(public)/layout.tsx`.
 
 ## Cuidados ao mexer
 
-- Os testes acham elementos por **texto** de label, botão e link. Mudar classes e estrutura não quebra; mudar os textos quebra.
-- Use `useId()` para o `id` dos campos. O Next (`cacheComponents`) mantém telas anteriores escondidas no DOM, e um `id` fixo se repetiria.
+- Os testes acham elementos por **texto** de rótulo, botão e link. Mudar classes não quebra; mudar textos quebra.
+- `Field`, `TextareaField` e `SelectField` já geram o `id` com `useId()`. Em um campo feito à mão, faça o mesmo: o Next (`cacheComponents`) mantém telas anteriores escondidas no DOM, e um `id` fixo se repetiria.
 - Quem usa `useSearchParams` ou `useParams` precisa de `<Suspense>` na página, senão o build falha.
+- Para os testes acharem um erro de campo, mantenha o atributo `data-field-error`, que o `Field` já coloca.
 
 ## Limitações conhecidas (dependem do backend)
 
