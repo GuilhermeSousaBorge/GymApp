@@ -96,6 +96,8 @@ class PlanControllerTest {
                 .andExpect(header().string("Location", endsWith("/api/plans/" + onlyPlan().getId())));
 
         refresh();
+        // um POST cria UM plano
+        assertThat(planRepository.count()).isEqualTo(1);
         assertThat(onlyPlan().getPrice()).isEqualTo(new Money(27000));
     }
 
@@ -196,6 +198,17 @@ class PlanControllerTest {
 
         refresh();
         assertThat(onlyPlan().getPrice()).isEqualTo(new Money(10990));
+    }
+
+    @Test
+    void editarComCamposAusentesVolta400() throws Exception {
+        Plan plan = save("Mensal", 9990, 1);
+
+        mockMvc.perform(asAdmin(put("/api/plans/{id}", plan.getId()), "{ \"name\": \"Mensal\" }"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[?(@.field == 'priceCents')]").exists())
+                .andExpect(jsonPath("$.errors[?(@.field == 'periodMonths')]").exists());
     }
 
     // ------------------------------------------------------------------ ativar e desativar
