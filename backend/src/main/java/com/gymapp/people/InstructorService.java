@@ -49,7 +49,6 @@ public class InstructorService {
         userService.reactivate(user.id());
     }
 
-    @Transactional
     private UserResponse find(UUID id){
         return userService.find(id)
                 .filter(user -> user.role() == Role.INSTRUCTOR)
