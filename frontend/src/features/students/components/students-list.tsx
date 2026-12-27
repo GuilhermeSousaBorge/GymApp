@@ -6,6 +6,7 @@ import { PaginatedTable } from "@/components/data-table/paginated-table";
 import { useMe } from "@/features/auth/hooks";
 import { listStudents } from "../api";
 import PageHeader from "@/components/layout/page-header";
+import StatusBadge from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 
 export function StudentsList() {
@@ -31,6 +32,7 @@ export function StudentsList() {
           ) },
           { header: "E-mail", cell: (student) => student.email, className: "hidden sm:table-cell" },
           { header: "CPF", cell: (student) => student.cpf, className: "hidden tabular-nums md:table-cell" },
+          { header: "Status", cell: (student) => <StatusBadge status={student.status} /> },
         ]}
       />
     </div>

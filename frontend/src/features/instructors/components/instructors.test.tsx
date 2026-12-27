@@ -67,6 +67,18 @@ describe("InstructorsList: status e reativar (F8)", () => {
     expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
+  it("desativar quem está pendente chama deactivate, e não reactivate", async () => {
+    const calls = fakeApi((_url, method) => (method === "POST" ? new Response(null, { status: 204 }) : list("PENDING")));
+    renderWithQuery(<InstructorsList />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Desativar Carlos?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Desativar" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Carlos foi desativado");
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual(["/api/instructors/i1/deactivate"]);
+  });
+
   it("quem está inativo tem Reativar, sem pedir confirmação, e a lista é recarregada", async () => {
     let status = "INACTIVE";
     const calls = fakeApi((_url, method) => {

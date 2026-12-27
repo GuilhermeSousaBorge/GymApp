@@ -156,6 +156,23 @@ describe("StudentDetail", () => {
     expect(calls.some((c) => c.url === "/api/students/s1/reactivate" && c.method === "POST")).toBe(true);
   });
 
+  it("aluno pendente (sem senha ainda) pode ser desativado, e não tem Reativar", async () => {
+    const calls = fakeApi((url, method) => {
+      if (url === "/api/me") return me("ADMIN");
+      if (url.startsWith("/api/instructors")) return instructors();
+      return method === "POST" ? new Response(null, { status: 204 }) : json(200, { ...student, status: "PENDING" });
+    });
+    renderWithQuery(<StudentDetail />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar aluno" }));
+    expect(screen.queryByRole("button", { name: "Reativar aluno" })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("alertdialog", { name: "Desativar Ana Souza?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Desativar" }));
+
+    expect(await screen.findByText("Aluno desativado.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual(["/api/students/s1/deactivate"]);
+  });
+
   it("INSTRUCTOR só lê: sem formulário e sem desativar", async () => {
     fakeApi((url) => (url === "/api/me" ? me("INSTRUCTOR") : json(200, student)));
     renderWithQuery(<StudentDetail />);

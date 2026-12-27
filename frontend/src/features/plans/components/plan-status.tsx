@@ -12,8 +12,8 @@ import { formMessage } from "@/lib/forms/apply-api-error";
 export function PlanStatus({ plan }: { plan: Plan }) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: () =>
-      plan.active ? deactivatePlan(plan.id) : activatePlan(plan.id),
+    mutationFn: (target: Plan) =>
+      target.active ? deactivatePlan(target.id) : activatePlan(target.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plans"] });
       queryClient.invalidateQueries({ queryKey: ["plan", plan.id] });
@@ -31,14 +31,14 @@ export function PlanStatus({ plan }: { plan: Plan }) {
             disabled={mutation.isPending}
             title={`Desativar ${plan.name}?`}
             description="Ele deixa de aceitar novas matrículas."
-            onConfirm={() => mutation.mutate()}
+            onConfirm={() => mutation.mutate(plan)}
           />
       ) : (
-          <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>Ativar plano</Button>
+          <Button disabled={mutation.isPending} onClick={() => mutation.mutate(plan)}>Ativar plano</Button>
       )}
       {mutation.isSuccess && (
         <Message role="status" variant="success">
-          Plano {plan.active ? "ativado" : "desativado"}.
+          Plano {mutation.variables.active ? "desativado" : "ativado"}.
         </Message>
       )}
       {message && (

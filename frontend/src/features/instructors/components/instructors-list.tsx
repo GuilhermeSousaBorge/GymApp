@@ -21,9 +21,9 @@ export function InstructorsList() {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (instructor: User) =>
-      instructor.status == "ACTIVE"
-        ? deactivateInstructor(instructor.id)
-        : reactivateInstructor(instructor.id),
+      instructor.status === "INACTIVE"
+        ? reactivateInstructor(instructor.id)
+        : deactivateInstructor(instructor.id),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["instructors"] }),
   });
@@ -37,7 +37,6 @@ export function InstructorsList() {
           Novo instrutor
         </Link>
       </PageHeader>
-      {/* a API ainda não devolve o status, então a linha não muda depois de desativar */}
       {mutation.isSuccess && (
         <Message role="status" variant="success">
           {mutation.variables.name} foi{" "}
@@ -67,9 +66,9 @@ export function InstructorsList() {
           {
             header: "Ações",
             cell: (instructor) => {
-              if (instructor.status == "INACTIVE") {
+              if (instructor.status === "INACTIVE") {
                 return (
-                  <Button variant="outline" onClick={() => mutation.mutate(instructor)}>
+                  <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate(instructor)}>
                     Reativar
                   </Button>
                 );
