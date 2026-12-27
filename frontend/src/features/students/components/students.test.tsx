@@ -28,6 +28,7 @@ const student = {
   birthDate: "2000-05-10",
   phone: "11999990000",
   healthNotes: null,
+  status: "ACTIVE",
 };
  
 const me = (role: string) => json(200, { id: "me", name: "Logado", email: "l@gymapp.com", role });
@@ -133,6 +134,28 @@ describe("StudentDetail", () => {
     expect(calls.some((c) => c.url === "/api/students/s1/deactivate" && c.method === "POST")).toBe(true);
   });
  
+  it("ADMIN reativa um aluno inativo, e o botão volta a ser Desativar aluno (F8)", async () => {
+    let status = "INACTIVE";
+    const calls = fakeApi((url, method) => {
+      if (url === "/api/me") return me("ADMIN");
+      if (url.startsWith("/api/instructors")) return instructors();
+      if (method !== "POST") return json(200, { ...student, status });
+      status = "ACTIVE";
+      return new Response(null, { status: 204 });
+    });
+    renderWithQuery(<StudentDetail />);
+
+    expect(await screen.findByText("Inativo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desativar aluno" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Reativar aluno" }));
+
+    expect(await screen.findByRole("button", { name: "Desativar aluno" })).toBeInTheDocument();
+    // a mensagem conta o que foi feito, mesmo depois de o status mudar
+    expect(screen.getByRole("status")).toHaveTextContent("Aluno reativado.");
+    expect(screen.getByText("Ativo")).toBeInTheDocument();
+    expect(calls.some((c) => c.url === "/api/students/s1/reactivate" && c.method === "POST")).toBe(true);
+  });
+
   it("INSTRUCTOR só lê: sem formulário e sem desativar", async () => {
     fakeApi((url) => (url === "/api/me" ? me("INSTRUCTOR") : json(200, student)));
     renderWithQuery(<StudentDetail />);

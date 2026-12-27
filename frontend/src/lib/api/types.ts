@@ -24,6 +24,13 @@ export type CreateStudentInput = Schemas["CreateStudentRequest"];
 export type UpdateStudentInput = Schemas["UpdateStudentRequest"];
 export type CreateInstructorInput = Schemas["CreateInstructorRequest"];
 
+
+export type Plan = Required<Schemas["PlanResponse"]>
+export type PlanInput = Schemas["PlanRequest"]
+export type UserStatus = User["status"]
+
+
+
 // Genérico escrito à mão: o OpenAPI gera um tipo por lista, sem generics.
 export type PageResponse<T> = {
   content: T[];

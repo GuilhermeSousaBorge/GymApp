@@ -14,9 +14,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
  
-const list = () =>
+const list = (status = "ACTIVE") =>
   json(200, {
-    content: [{ id: "i1", name: "Carlos", email: "c@gymapp.com", role: "INSTRUCTOR" }],
+    content: [{ id: "i1", name: "Carlos", email: "c@gymapp.com", role: "INSTRUCTOR", status }],
     page: 0,
     size: 20,
     totalElements: 1,
@@ -55,6 +55,36 @@ describe("InstructorsList", () => {
   });
 });
  
+describe("InstructorsList: status e reativar (F8)", () => {
+  it.each([
+    ["ACTIVE", "Ativo"],
+    ["PENDING", "Pendente"],
+    ["INACTIVE", "Inativo"],
+  ])("status %s aparece como %s", async (status, label) => {
+    fakeApi(() => list(status));
+    renderWithQuery(<InstructorsList />);
+
+    expect(await screen.findByText(label)).toBeInTheDocument();
+  });
+
+  it("quem está inativo tem Reativar, sem pedir confirmação, e a lista é recarregada", async () => {
+    let status = "INACTIVE";
+    const calls = fakeApi((_url, method) => {
+      if (method !== "POST") return list(status);
+      status = "ACTIVE";
+      return new Response(null, { status: 204 });
+    });
+    renderWithQuery(<InstructorsList />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Reativar" }));
+
+    expect(await screen.findByText("Ativo")).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent("Carlos foi reativado");
+    expect(screen.queryByRole("button", { name: "Reativar" })).not.toBeInTheDocument();
+    expect(calls.some((c) => c.url === "/api/instructors/i1/reactivate" && c.method === "POST")).toBe(true);
+  });
+});
+
 describe("NewInstructorForm", () => {
   it("e-mail repetido aparece no campo", async () => {
     fakeApi(() => problem(409, "EMAIL_ALREADY_IN_USE", "Esse email ja esta em uso"));

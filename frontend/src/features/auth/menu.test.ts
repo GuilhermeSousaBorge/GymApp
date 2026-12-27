@@ -5,7 +5,7 @@ import { menuFor } from "./menu";
 /**
  * Menu da área logada, por papel (função pura, sem React).
  *
- * - ADMIN vê tudo: Início, Alunos, Instrutores, Usuários
+ * - ADMIN vê tudo: Início, Alunos, Planos, Instrutores, Usuários
  * - INSTRUCTOR vê Início e Alunos
  * - STUDENT vê só Início (as telas dele vêm em fases futuras)
  *
@@ -14,10 +14,11 @@ import { menuFor } from "./menu";
  */
 
 describe("menuFor", () => {
-  it("ADMIN vê Início, Alunos, Instrutores e Usuários, nessa ordem", () => {
+  it("ADMIN vê Início, Alunos, Planos, Instrutores e Usuários, nessa ordem", () => {
     expect(menuFor("ADMIN")).toEqual([
       { href: "/", label: "Início" },
       { href: "/alunos", label: "Alunos" },
+      { href: "/planos", label: "Planos" },
       { href: "/instrutores", label: "Instrutores" },
       { href: "/usuarios", label: "Usuários" },
     ]);
@@ -37,6 +38,6 @@ describe("menuFor", () => {
   it("devolve uma lista nova a cada chamada (quem usa pode mexer sem estragar a dos outros)", () => {
     const first = menuFor("ADMIN");
     first.pop();
-    expect(menuFor("ADMIN")).toHaveLength(4);
+    expect(menuFor("ADMIN")).toHaveLength(5);
   });
 });
