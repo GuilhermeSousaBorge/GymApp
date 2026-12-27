@@ -72,6 +72,10 @@ public class Membership {
         return new Membership(studentId, plan, startsOn, today);
     }
 
+    public void cancel(LocalDate today){
+        throw new UnsupportedOperationException("B16, passo 1: cancelar a matrícula");
+    }
+
     public UUID getId() {
         return id;
     }
