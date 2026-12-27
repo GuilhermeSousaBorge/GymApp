@@ -38,14 +38,14 @@ public class MembershipService {
     @Transactional
     public MembershipResponse enroll(CreateMembershipRequest request){
         StudentResponse student = studentService.find(request.studentId());
-        if(student.status() == UserStatus.INACTIVE) throwError();
+        if(student.status() == UserStatus.INACTIVE) throw new ConflictException("Aluno inativo", "STUDENT_INACTIVE");
         Plan plan = planRepository.findById(request.planId()).orElseThrow(() -> new NotFoundException("Plano nao encontrado", "PLAN_NOT_FOUND"));
-        if(membershipRepository.existsByStudentIdAndStatus(student.id(), MembershipStatus.ACTIVE))  throwError();
+        if(membershipRepository.existsByStudentIdAndStatus(student.id(), MembershipStatus.ACTIVE)) throw alreadyEnrolled();
         Membership membership = Membership.start(student.id(), plan, request.startsOn(), LocalDate.now(clock));
         try {
             membershipRepository.saveAndFlush(membership);
         }catch (DataIntegrityViolationException ex){
-            throwError();
+            throw alreadyEnrolled();
         }
         return MembershipResponse.from(membership);
     }
@@ -57,7 +57,7 @@ public class MembershipService {
         return PageResponse.from(membershipResponsePage.map(MembershipResponse::from));
     }
 
-    private void throwError(){
-        throw new ConflictException("Aluno já possui uma matricula ativa", "ALREADY_ENROLLED");
+    private ConflictException alreadyEnrolled(){
+        return new ConflictException("Aluno já possui uma matricula ativa", "ALREADY_ENROLLED");
     }
 }
