@@ -51,7 +51,7 @@ public class Membership {
     protected Membership(){}
 
     private Membership(UUID studentId, Plan plan, LocalDate startsOn, LocalDate today){
-        if(studentId == null) throw new InvalidDataException("Aluno invalido", "INVALID_STUDENT");
+        if(studentId == null) throw new InvalidDataException("Aluno inválido", "INVALID_STUDENT");
         if(plan == null || !plan.isActive()) throw new ConflictException("Plano inativo", "PLAN_INACTIVE");
         LocalDate date = startsOn == null ? today : startsOn;
 
@@ -73,7 +73,7 @@ public class Membership {
     }
 
     public void cancel(LocalDate today){
-        if(this.status == MembershipStatus.CANCELLED) throw new ConflictException("A matricula já estava cancelada", "MEMBERSHIP_ALREADY_CANCELLED");
+        if(this.status == MembershipStatus.CANCELLED) throw new ConflictException("A matrícula já estava cancelada", "MEMBERSHIP_ALREADY_CANCELLED");
         this.endsOn = today;
         this.status = MembershipStatus.CANCELLED;
     }

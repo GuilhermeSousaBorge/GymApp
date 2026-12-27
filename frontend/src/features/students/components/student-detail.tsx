@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { useMe } from "@/features/auth/hooks";
+import { MembershipSection } from "@/features/memberships/components/membership-section";
+import { formatDate } from "@/lib/date";
 import { getStudent } from "../api";
 import { DeactivateStudent } from "./deactivate-student";
 import { EditStudentForm } from "./edit-student-form";
@@ -45,9 +47,7 @@ export function StudentDetail() {
         {!isAdmin && (
           <>
             <Info label="Data de nascimento">
-              {data.birthDate
-                ? data.birthDate.split("-").reverse().join("/")
-                : "-"}
+              {data.birthDate ? formatDate(data.birthDate) : "-"}
             </Info>
             <Info label="Telefone">{data.phone ?? "-"}</Info>
             <Info label="Observações de saúde">{data.healthNotes ?? "-"}</Info>
@@ -60,6 +60,9 @@ export function StudentDetail() {
         <div key={data.id} className="flex flex-col gap-7">
           <Section title="Editar dados" description="Só o nome é obrigatório.">
             <EditStudentForm student={data} />
+          </Section>
+          <Section title="Matrícula" description="O plano do aluno e as matrículas anteriores.">
+            <MembershipSection student={data} />
           </Section>
           <Section title="Instrutor" description="A troca é salva na hora.">
             <InstructorSelect student={data} />
@@ -86,7 +89,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-5 border-t pt-7 md:grid-cols-[14rem_1fr] md:gap-10">
+    <section className="grid grid-cols-1 gap-5 border-t pt-7 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
       <div className="flex flex-col gap-1.5">
         <h2 className="font-heading text-2xl font-bold">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>

@@ -1,6 +1,6 @@
 # Frontend: telas e padrões visuais
 
-As telas da Fase 1 e a de planos (Fase 2) estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
+As telas da Fase 1 e as de planos e matrícula (Fase 2) estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
 
 ## Telas
 
@@ -12,7 +12,7 @@ As telas da Fase 1 e a de planos (Fase 2) estão funcionando e estilizadas, segu
 | `/` | logado (conteúdo muda por papel) | `features/home/components/home.tsx` |
 | `/alunos` | ADMIN, INSTRUCTOR | `features/students/components/students-list.tsx` |
 | `/alunos/novo` | ADMIN | `features/students/components/new-student-form.tsx` |
-| `/alunos/[id]` | ADMIN edita, INSTRUCTOR só lê | `features/students/components/student-detail.tsx` |
+| `/alunos/[id]` | ADMIN edita, INSTRUCTOR só lê | `features/students/components/student-detail.tsx` (matrícula: `features/memberships/components/membership-section.tsx`, só ADMIN) |
 | `/planos` | ADMIN | `features/plans/components/plans-list.tsx` |
 | `/planos/novo` | ADMIN | `features/plans/components/new-plan-form.tsx` |
 | `/planos/[id]` | ADMIN | `features/plans/components/plan-detail.tsx` |
@@ -66,4 +66,4 @@ As três telas públicas dividem o layout `app/(public)/layout.tsx`.
 
 - Não há **editar instrutor**, nem **reenviar convite** (para quem perdeu o link, o "Esqueci a senha" resolve).
 - O detalhe do aluno não mostra o nome do instrutor para quem não é ADMIN, e a lista de alunos não mostra a coluna de instrutor.
-- O seletor de instrutor traz até 100 nomes (teto da API).
+- O seletor de instrutor, o de plano e o histórico de matrículas trazem até 100 itens (teto da API).
