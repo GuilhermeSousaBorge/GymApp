@@ -1,5 +1,6 @@
 package com.gymapp.memberships;
 
+import com.gymapp.auth.CurrentUser;
 import com.gymapp.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -7,6 +8,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -31,5 +34,11 @@ public class MembershipController {
     @GetMapping("/api/students/{studentId}/memberships")
     public ResponseEntity<PageResponse<MembershipResponse>> history(@PathVariable UUID studentId, @PageableDefault(size = 20) Pageable pageable){
         return ResponseEntity.ok(membershipService.history(studentId, pageable));
+    }
+
+    @PostMapping("/api/memberships/{id}/cancel")
+    public ResponseEntity<Void> cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody CancelMembershipRequest request){
+        membershipService.cancel(id, request.reason(), CurrentUser.from(jwt).id());
+        return ResponseEntity.noContent().build();
     }
 }

@@ -6,6 +6,7 @@ import com.gymapp.shared.domain.Cpf;
 import com.gymapp.shared.domain.Email;
 import com.gymapp.shared.error.InvalidDataException;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,10 +20,12 @@ public class StudentService {
 
     private final StudentRepository studentRepository;
     private final UserService userService;
+    private final ApplicationEventPublisher sender;
 
-    public StudentService(StudentRepository studentRepository, UserService userService) {
+    public StudentService(StudentRepository studentRepository, UserService userService, ApplicationEventPublisher sender) {
         this.studentRepository = studentRepository;
         this.userService = userService;
+        this.sender = sender;
     }
 
     @Transactional
@@ -96,10 +99,11 @@ public class StudentService {
     }
 
     @Transactional
-    public void deactivate(UUID id){
+    public void deactivate(UUID id, UUID actorId){
         Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
 
         userService.deactivate(student.getUserId());
+        sender.publishEvent(new StudentDeactivated(student.getId(), actorId));
     }
 
     @Transactional

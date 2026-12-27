@@ -60,8 +60,8 @@ public class StudentController {
 
     @PostMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deactivateStudent(@PathVariable UUID id){
-        studentService.deactivate(id);
+    public ResponseEntity<Void> deactivateStudent(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt){
+        studentService.deactivate(id, CurrentUser.from(jwt).id());
         return ResponseEntity.noContent().build();
     }
 

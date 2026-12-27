@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface MembershipRepository extends JpaRepository<Membership, UUID> {
@@ -18,4 +19,6 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     order by m.startsOn desc, m.createdAt desc
     """)
     Page<Membership> findHistory(UUID studentId, Pageable pageable);
+
+    Optional<Membership> findByStudentIdAndStatus(UUID studentId, MembershipStatus status);
 }

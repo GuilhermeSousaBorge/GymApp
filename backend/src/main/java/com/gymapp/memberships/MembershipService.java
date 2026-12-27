@@ -4,7 +4,10 @@ import com.gymapp.auth.UserStatus;
 import com.gymapp.people.StudentResponse;
 import com.gymapp.people.StudentService;
 import com.gymapp.shared.api.PageResponse;
+import com.gymapp.shared.audit.AuditAction;
+import com.gymapp.shared.audit.AuditService;
 import com.gymapp.shared.error.ConflictException;
+import com.gymapp.shared.error.InvalidDataException;
 import com.gymapp.shared.error.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,12 +30,14 @@ public class MembershipService {
     private final PlanRepository planRepository;
     private final StudentService studentService;
     private final Clock clock;
+    private final AuditService auditService;
 
-    public MembershipService(MembershipRepository membershipRepository, PlanRepository planRepository, StudentService studentService, Clock clock) {
+    public MembershipService(MembershipRepository membershipRepository, PlanRepository planRepository, StudentService studentService, Clock clock, AuditService auditService) {
         this.membershipRepository = membershipRepository;
         this.planRepository = planRepository;
         this.studentService = studentService;
         this.clock = clock;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -57,7 +62,25 @@ public class MembershipService {
         return PageResponse.from(membershipResponsePage.map(MembershipResponse::from));
     }
 
+    @Transactional
+    public void cancel(UUID id, String reason, UUID actor){
+        Membership membership = membershipRepository.findById(id).orElseThrow(() -> new NotFoundException("A matricula não foi encontrado", "MEMBERSHIP_NOT_FOUND"));
+        cancel(membership, reason, actor);
+    }
+
+
+    @Transactional
+    public void cancelActiveOf(UUID studentId, String reason, UUID actor){
+        membershipRepository.findByStudentIdAndStatus(studentId, MembershipStatus.ACTIVE)
+                .ifPresent(membership -> cancel(membership, reason, actor));
+    }
+
     private ConflictException alreadyEnrolled(){
         return new ConflictException("Aluno já possui uma matricula ativa", "ALREADY_ENROLLED");
+    }
+
+    private void cancel(Membership membership, String reason, UUID actor){
+        membership.cancel(LocalDate.now(clock));
+        auditService.record(actor, AuditAction.MEMBERSHIP_CANCELLED, membership.getId(), reason);
     }
 }
