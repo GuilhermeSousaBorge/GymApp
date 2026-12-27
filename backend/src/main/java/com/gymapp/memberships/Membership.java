@@ -1,9 +1,12 @@
 package com.gymapp.memberships;
 
 import com.gymapp.shared.domain.Money;
+import com.gymapp.shared.error.ConflictException;
+import com.gymapp.shared.error.InvalidDataException;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.cglib.core.Local;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -48,9 +51,26 @@ public class Membership {
 
     protected Membership(){}
 
+    private Membership(UUID studentId, Plan plan, LocalDate startsOn, LocalDate today){
+        if(studentId == null) throw new InvalidDataException("Aluno invalido", "INVALID_STUDENT");
+        if(plan == null || !plan.isActive()) throw new ConflictException("Plano inativo", "PLAN_INACTIVE");
+        LocalDate date = startsOn == null ? today : startsOn;
+
+        if(date.isBefore(today) || date.isAfter(today.plusDays(60))) throw new InvalidDataException("Data de inicia inválida", "INVALID_START_DATE");
+
+        this.id = UUID.randomUUID();
+        this.studentId = studentId;
+        this.status = MembershipStatus.ACTIVE;
+        this.price = plan.getPrice();
+        this.plan = plan;
+        this.periodMonths = plan.getPeriodMonths();
+        this.startsOn = date;
+        this.endsOn = null;
+    }
+
     /** startsOn pode vir nulo: aí começa em today. */
     public static Membership start(UUID studentId, Plan plan, LocalDate startsOn, LocalDate today){
-        throw new UnsupportedOperationException("B15, passo 1: escreva as regras da matrícula");
+        return new Membership(studentId, plan, startsOn, today);
     }
 
     public UUID getId() {
