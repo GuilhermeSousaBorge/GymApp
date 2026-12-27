@@ -15,7 +15,7 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 | Termo | Significado | Tabela |
 | --- | --- | --- |
 | Plano | Oferta de mensalidade (mensal, trimestral, anual) com preço | `plans` |
-| Matrícula | Vínculo do aluno com um plano, com preço congelado e dia de vencimento | `memberships` |
+| Matrícula | Vínculo do aluno com um plano, com preço e período congelados; vence no dia em que começa | `memberships` |
 | Mensalidade | Cobrança de um período da matrícula | `charges` |
 | Ficha | Programa de treino de um aluno, montado por um instrutor | `programs` |
 | Treino | Uma divisão da ficha (Treino A, B, C) | `workouts` |
