@@ -7,7 +7,6 @@ import Message from "@/components/ui/message";
 import Link from "next/link";
 import PageHeader from "@/components/layout/page-header";
 import { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { EditPlanForm } from "./edit-plan-form";
 import { PlanStatus } from "./plan-status";
 
@@ -59,14 +58,5 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-function Info({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
-    </div>
   );
 }

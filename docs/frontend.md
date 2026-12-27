@@ -1,6 +1,6 @@
 # Frontend: telas e padrões visuais
 
-As telas da Fase 1 estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
+As telas da Fase 1 e a de planos (Fase 2) estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
 
 ## Telas
 
@@ -13,6 +13,9 @@ As telas da Fase 1 estão funcionando e estilizadas, seguindo o desenho "Design 
 | `/alunos` | ADMIN, INSTRUCTOR | `features/students/components/students-list.tsx` |
 | `/alunos/novo` | ADMIN | `features/students/components/new-student-form.tsx` |
 | `/alunos/[id]` | ADMIN edita, INSTRUCTOR só lê | `features/students/components/student-detail.tsx` |
+| `/planos` | ADMIN | `features/plans/components/plans-list.tsx` |
+| `/planos/novo` | ADMIN | `features/plans/components/new-plan-form.tsx` |
+| `/planos/[id]` | ADMIN | `features/plans/components/plan-detail.tsx` |
 | `/instrutores` | ADMIN | `features/instructors/components/instructors-list.tsx` |
 | `/instrutores/novo` | ADMIN | `features/instructors/components/new-instructor-form.tsx` |
 | `/usuarios` | ADMIN | `features/users/components/users-list.tsx` |
@@ -48,6 +51,7 @@ Use estas antes de criar uma nova (caminhos em `frontend/src/components/`).
 | `ui/message.tsx` | mensagem de erro, sucesso ou lista vazia |
 | `ui/button.tsx` | botões; para um link com cara de botão, use `buttonVariants()` |
 | `confirm-dialog.tsx` | confirmação antes de desativar |
+| `status-badge.tsx` | etiqueta de ativo, pendente ou inativo |
 
 As três telas públicas dividem o layout `app/(public)/layout.tsx`.
 
@@ -60,7 +64,6 @@ As três telas públicas dividem o layout `app/(public)/layout.tsx`.
 
 ## Limitações conhecidas (dependem do backend)
 
-- A API não devolve o **status** (ativo, pendente, inativo) do aluno nem do instrutor. Depois de desativar, a linha continua igual na lista. Próximo passo sugerido: incluir `status` em `UserResponse`, `StudentResponse` e `StudentSummaryResponse`.
-- Não há **reativar**, nem **editar instrutor**, nem **reenviar convite** (para quem perdeu o link, o "Esqueci a senha" resolve).
+- Não há **editar instrutor**, nem **reenviar convite** (para quem perdeu o link, o "Esqueci a senha" resolve).
 - O detalhe do aluno não mostra o nome do instrutor para quem não é ADMIN, e a lista de alunos não mostra a coluna de instrutor.
 - O seletor de instrutor traz até 100 nomes (teto da API).
