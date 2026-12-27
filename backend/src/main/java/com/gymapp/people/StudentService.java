@@ -51,6 +51,13 @@ public class StudentService {
         return StudentResponse.from(student, user);
     }
 
+    /** Para outros módulos, que não têm um "viewer": quem chama já conferiu a permissão. */
+    @Transactional(readOnly = true)
+    public StudentResponse find(UUID id){
+        Student student = studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+        return StudentResponse.from(student, userService.getMe(student.getUserId()));
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<StudentSummaryResponse> list(CurrentUser viewer, String q, Pageable pageable){
 
