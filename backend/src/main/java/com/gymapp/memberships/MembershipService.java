@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -39,14 +38,14 @@ public class MembershipService {
     @Transactional
     public MembershipResponse enroll(CreateMembershipRequest request){
         StudentResponse student = studentService.find(request.studentId());
-        if(student.status() == UserStatus.INACTIVE) throw new ConflictException("Aluno inativo", "STUDENT_INACTIVE");
+        if(student.status() == UserStatus.INACTIVE) throwError();
         Plan plan = planRepository.findById(request.planId()).orElseThrow(() -> new NotFoundException("Plano nao encontrado", "PLAN_NOT_FOUND"));
-        if(membershipRepository.existsByStudentIdAndStatus(student.id(), MembershipStatus.ACTIVE)) throw new ConflictException("Aluno já esta matriculado nesse plano", "ALREADY_ENROLLED");
+        if(membershipRepository.existsByStudentIdAndStatus(student.id(), MembershipStatus.ACTIVE))  throwError();
         Membership membership = Membership.start(student.id(), plan, request.startsOn(), LocalDate.now(clock));
         try {
             membershipRepository.saveAndFlush(membership);
         }catch (DataIntegrityViolationException ex){
-            throw new ConflictException("Aluno já esta matriculado nesse plano", "ALREADY_ENROLLED");
+            throwError();
         }
         return MembershipResponse.from(membership);
     }
@@ -56,5 +55,9 @@ public class MembershipService {
         studentService.find(studentId);
         Page<Membership> membershipResponsePage = membershipRepository.findHistory(studentId, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
         return PageResponse.from(membershipResponsePage.map(MembershipResponse::from));
+    }
+
+    private void throwError(){
+        throw new ConflictException("Aluno já possui uma matricula ativa", "ALREADY_ENROLLED");
     }
 }

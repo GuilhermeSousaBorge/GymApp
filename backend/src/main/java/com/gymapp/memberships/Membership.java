@@ -6,7 +6,6 @@ import com.gymapp.shared.error.InvalidDataException;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -56,7 +55,7 @@ public class Membership {
         if(plan == null || !plan.isActive()) throw new ConflictException("Plano inativo", "PLAN_INACTIVE");
         LocalDate date = startsOn == null ? today : startsOn;
 
-        if(date.isBefore(today) || date.isAfter(today.plusDays(60))) throw new InvalidDataException("Data de inicia inválida", "INVALID_START_DATE");
+        if(date.isBefore(today) || date.isAfter(today.plusDays(60))) throw new InvalidDataException("Data de início inválida", "INVALID_START_DATE");
 
         this.id = UUID.randomUUID();
         this.studentId = studentId;
