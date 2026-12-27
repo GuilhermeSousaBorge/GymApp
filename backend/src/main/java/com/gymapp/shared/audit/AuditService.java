@@ -1,8 +1,12 @@
 package com.gymapp.shared.audit;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Service
@@ -16,7 +20,8 @@ public class AuditService {
         this.clock = clock;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void record(UUID actorId, AuditAction action, UUID entityId, String reason){
-        throw new UnsupportedOperationException("B16, passo 2: gravar a auditoria");
+        auditLogRepository.save(new AuditLog(actorId, action, entityId, reason, ZonedDateTime.now(clock)));
     }
 }

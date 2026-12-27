@@ -73,7 +73,9 @@ public class Membership {
     }
 
     public void cancel(LocalDate today){
-        throw new UnsupportedOperationException("B16, passo 1: cancelar a matrícula");
+        if(this.status == MembershipStatus.CANCELLED) throw new ConflictException("A matricula já estava cancelada", "MEMBERSHIP_ALREADY_CANCELLED");
+        this.endsOn = today;
+        this.status = MembershipStatus.CANCELLED;
     }
 
     public UUID getId() {
