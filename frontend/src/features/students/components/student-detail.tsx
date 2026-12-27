@@ -12,6 +12,7 @@ import { InstructorSelect } from "./instructor-select";
 import { ReactNode } from "react";
 import PageHeader from "@/components/layout/page-header";
 import Message from "@/components/ui/message";
+import StatusBadge from "@/components/status-badge";
 
 /** ADMIN edita; INSTRUCTOR só lê (e o backend só entrega os alunos dele). */
 export function StudentDetail() {
@@ -38,6 +39,9 @@ export function StudentDetail() {
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
         <Info label="E-mail">{data.email}</Info>
         <Info label="CPF">{data.cpf}</Info>
+        <Info label="Status">
+          <StatusBadge status={data.status}/>
+        </Info>
         {!isAdmin && (
           <>
             <Info label="Data de nascimento">

@@ -10,3 +10,6 @@ export const createInstructor = (input: CreateInstructorInput) =>
 
 export const deactivateInstructor = (id: string) =>
   api<void>(`/api/instructors/${id}/deactivate`, { method: "POST" });
+
+export const reactivateInstructor = (id: string) =>
+  api<void>(`/api/instructors/${id}/reactivate`, { method: "POST" });

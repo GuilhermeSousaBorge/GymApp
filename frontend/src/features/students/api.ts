@@ -19,3 +19,5 @@ export const assignInstructor = (id: string, instructorId: string | null) =>
 
 export const deactivateStudent = (id: string) =>
   api<void>(`/api/students/${id}/deactivate`, { method: "POST" });
+
+export const reactivateStudent = (id: string) => api<void>(`/api/students/${id}/reactivate`, { method: "POST" });
