@@ -1,5 +1,6 @@
 package com.gymapp.billing;
 
+import com.gymapp.memberships.ActiveMembership;
 import com.gymapp.memberships.MembershipCancelled;
 import com.gymapp.memberships.MembershipStarted;
 import com.gymapp.shared.audit.AuditAction;
@@ -35,6 +36,16 @@ public class ChargeService {
     public void cancelUpcoming(MembershipCancelled cancelled){
         chargeRepository.findByMembershipIdAndStatusAndDueDateAfter(cancelled.membershipId(), ChargeStatus.PENDING, cancelled.cancelledDate())
                 .forEach(Charge::cancel);
+    }
+
+    /** Cria as mensalidades que faltam, com vencimento até limit (inclusive). */
+    public void generateUntil(ActiveMembership membership, LocalDate limit){
+        throw new UnsupportedOperationException("B19, passo 2");
+    }
+
+    /** Marca como atrasada toda pendente que venceu antes de today. Devolve quantas mudaram. */
+    public int markOverdue(LocalDate today){
+        throw new UnsupportedOperationException("B19, passo 3");
     }
 
     @Transactional

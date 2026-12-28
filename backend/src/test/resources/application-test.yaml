@@ -11,6 +11,10 @@ app:
     url: http://localhost:3000
   mail:
     from: teste@gymapp.local
+  # nos testes ninguém dispara o job sozinho: cada teste chama BillingJob.run() quando precisa
+  billing:
+    scheduler:
+      enabled: false
 
 spring:
   mail:
