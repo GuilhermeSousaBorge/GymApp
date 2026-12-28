@@ -76,6 +76,8 @@ class MembershipRaceTest {
 
     @AfterEach
     void cleanUp() {
+        // desde o B17, matricular também grava uma mensalidade
+        jdbcTemplate.update("delete from charges");
         membershipRepository.deleteAll();
         planRepository.deleteById(plan.getId());
         studentRepository.deleteById(student.getId());

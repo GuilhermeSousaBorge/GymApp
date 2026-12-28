@@ -27,7 +27,8 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 - O aluno não se cadastra sozinho: a recepção cadastra e o aluno recebe um e-mail para definir a senha.
 - Um aluno tem no máximo uma matrícula ativa.
 - A matrícula guarda o preço do dia; mudar o plano não altera matrículas existentes.
+- Matricular já gera a primeira mensalidade, que vence no início da matrícula. As seguintes contam sempre a partir do início (`início + n períodos`), para quem começa no dia 31 não perder o dia.
 - Um job diário gera a próxima mensalidade de cada matrícula ativa e marca como `OVERDUE` as vencidas sem pagamento. O job é idempotente (uma mensalidade por matrícula e vencimento).
-- Cancelar uma matrícula vale na hora e pede um motivo. Desativar o aluno cancela a matrícula dele junto.
+- Cancelar uma matrícula vale na hora e pede um motivo. Desativar o aluno cancela a matrícula dele junto. As mensalidades que ainda vão vencer são canceladas; a de hoje e as atrasadas continuam devidas.
 - Todo cancelamento de matrícula e toda baixa ou cancelamento de mensalidade registram quem fez (`audit_log`).
 - CPF e observações de saúde só são lidos por `ADMIN` e pelo instrutor responsável (LGPD).

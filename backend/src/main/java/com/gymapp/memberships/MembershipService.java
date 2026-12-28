@@ -8,6 +8,7 @@ import com.gymapp.shared.audit.AuditAction;
 import com.gymapp.shared.audit.AuditService;
 import com.gymapp.shared.error.ConflictException;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,13 +28,15 @@ public class MembershipService {
     private final StudentService studentService;
     private final Clock clock;
     private final AuditService auditService;
+    private final ApplicationEventPublisher sender;
 
-    public MembershipService(MembershipRepository membershipRepository, PlanRepository planRepository, StudentService studentService, Clock clock, AuditService auditService) {
+    public MembershipService(MembershipRepository membershipRepository, PlanRepository planRepository, StudentService studentService, Clock clock, AuditService auditService, ApplicationEventPublisher sender) {
         this.membershipRepository = membershipRepository;
         this.planRepository = planRepository;
         this.studentService = studentService;
         this.clock = clock;
         this.auditService = auditService;
+        this.sender = sender;
     }
 
     @Transactional
@@ -48,6 +51,7 @@ public class MembershipService {
         }catch (DataIntegrityViolationException ex){
             throw alreadyEnrolled();
         }
+        sender.publishEvent(new MembershipStarted(membership.getId(), membership.getPrice(), membership.getPeriodMonths(), membership.getStartsOn()));
         return MembershipResponse.from(membership);
     }
 
@@ -62,6 +66,7 @@ public class MembershipService {
     public void cancel(UUID id, String reason, UUID actor){
         Membership membership = membershipRepository.findById(id).orElseThrow(() -> new NotFoundException("A matrícula não foi encontrada", "MEMBERSHIP_NOT_FOUND"));
         cancel(membership, reason, actor);
+
     }
 
     @Transactional
@@ -77,5 +82,6 @@ public class MembershipService {
     private void cancel(Membership membership, String reason, UUID actor){
         membership.cancel(LocalDate.now(clock));
         auditService.record(actor, AuditAction.MEMBERSHIP_CANCELLED, membership.getId(), reason);
+        sender.publishEvent(new MembershipCancelled(membership.getId(), LocalDate.now(clock)));
     }
 }

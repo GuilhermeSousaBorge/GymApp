@@ -548,9 +548,9 @@ export interface components {
             totalPages?: number;
         };
         CsrfToken: {
-            headerName?: string;
             parameterName?: string;
             token?: string;
+            headerName?: string;
         };
     };
     responses: never;
