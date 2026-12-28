@@ -32,6 +32,13 @@ public class Charge {
     @Enumerated(EnumType.STRING)
     private ChargeStatus status;
 
+    // as duas só existem na mensalidade paga
+    private LocalDate paidOn;
+
+    @Column(length = 20)
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod method;
+
     @CreationTimestamp
     private ZonedDateTime createdAt;
 
@@ -61,6 +68,16 @@ public class Charge {
         this.status = ChargeStatus.CANCELLED;
     }
 
+    /** Só vale para a que está em aberto. paidOn pode vir nulo: aí foi paga em today. */
+    public void pay(PaymentMethod method, LocalDate paidOn, LocalDate today){
+        throw new UnsupportedOperationException("B18, passo 1");
+    }
+
+    /** Desfaz a baixa. Só vale para a paga. */
+    public void reopen(LocalDate today){
+        throw new UnsupportedOperationException("B18, passo 1");
+    }
+
     public UUID getId() {
         return id;
     }
@@ -79,5 +96,13 @@ public class Charge {
 
     public ChargeStatus getStatus() {
         return status;
+    }
+
+    public LocalDate getPaidOn() {
+        return paidOn;
+    }
+
+    public PaymentMethod getMethod() {
+        return method;
     }
 }

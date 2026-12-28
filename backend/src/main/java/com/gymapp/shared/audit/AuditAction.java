@@ -1,8 +1,11 @@
 package com.gymapp.shared.audit;
 
-/** O que pode ser auditado, e em que tipo de registro. As ações das mensalidades entram no B18. */
+/** O que pode ser auditado, e em que tipo de registro. */
 public enum AuditAction {
-    MEMBERSHIP_CANCELLED("MEMBERSHIP");
+    MEMBERSHIP_CANCELLED("MEMBERSHIP"),
+    CHARGE_PAID("CHARGE"),
+    CHARGE_CANCELLED("CHARGE"),
+    CHARGE_REOPENED("CHARGE");
 
     private final String entity;
 
