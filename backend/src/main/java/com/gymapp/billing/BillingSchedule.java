@@ -7,6 +7,6 @@ public record BillingSchedule(LocalDate startsOn, int periodMonths) {
 
     /** n começa em 0: a primeira mensalidade vence no dia em que a matrícula começa. */
     public LocalDate dueDate(int n){
-        throw new UnsupportedOperationException("B17, passo 1");
+        return startsOn.plusMonths((long) n * periodMonths);
     }
 }
