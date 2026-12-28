@@ -17,6 +17,7 @@ export function DeactivateStudent({ student }: { student: Student }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] })
       queryClient.invalidateQueries({ queryKey: ["student", student.id] })
+      queryClient.invalidateQueries({queryKey: ["memberships", student.id]})
     },
   });
 
@@ -33,7 +34,7 @@ export function DeactivateStudent({ student }: { student: Student }) {
           confirmLabel="Desativar"
           disabled={mutation.isPending}
           title={`Desativar ${student.name}?`}
-          description="A pessoa perde o acesso ao sistema."
+          description="A pessoa perde o acesso ao sistema. A matrícula ativa é cancelada."
           onConfirm={() => mutation.mutate(student)}
         />
       )}
