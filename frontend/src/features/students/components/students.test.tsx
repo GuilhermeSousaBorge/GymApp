@@ -42,6 +42,11 @@ const instructors = () =>
     totalPages: 1,
   });
  
+// a ficha também busca as matrículas e os planos (F9)
+const emptyPage = () => json(200, { content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 });
+const memberships = emptyPage;
+const plans = emptyPage;
+
 beforeEach(() => navigation.push.mockReset());
  
 afterEach(() => {
@@ -83,6 +88,8 @@ describe("StudentDetail", () => {
     const calls = fakeApi((url) => {
       if (url === "/api/me") return me("ADMIN");
       if (url.startsWith("/api/instructors")) return instructors();
+      if (url.includes("/memberships")) return memberships();
+      if (url.startsWith("/api/plans")) return plans();
       return json(200, student);
     });
     renderWithQuery(<StudentDetail />);
@@ -102,6 +109,8 @@ describe("StudentDetail", () => {
     const calls = fakeApi((url) => {
       if (url === "/api/me") return me("ADMIN");
       if (url.startsWith("/api/instructors")) return instructors();
+      if (url.includes("/memberships")) return memberships();
+      if (url.startsWith("/api/plans")) return plans();
       return json(200, student);
     });
     renderWithQuery(<StudentDetail />);
@@ -121,6 +130,8 @@ describe("StudentDetail", () => {
     const calls = fakeApi((url, method) => {
       if (url === "/api/me") return me("ADMIN");
       if (url.startsWith("/api/instructors")) return instructors();
+      if (url.includes("/memberships")) return memberships();
+      if (url.startsWith("/api/plans")) return plans();
       return method === "POST" ? new Response(null, { status: 204 }) : json(200, student);
     });
     renderWithQuery(<StudentDetail />);
@@ -139,6 +150,8 @@ describe("StudentDetail", () => {
     const calls = fakeApi((url, method) => {
       if (url === "/api/me") return me("ADMIN");
       if (url.startsWith("/api/instructors")) return instructors();
+      if (url.includes("/memberships")) return memberships();
+      if (url.startsWith("/api/plans")) return plans();
       if (method !== "POST") return json(200, { ...student, status });
       status = "ACTIVE";
       return new Response(null, { status: 204 });
@@ -160,6 +173,8 @@ describe("StudentDetail", () => {
     const calls = fakeApi((url, method) => {
       if (url === "/api/me") return me("ADMIN");
       if (url.startsWith("/api/instructors")) return instructors();
+      if (url.includes("/memberships")) return memberships();
+      if (url.startsWith("/api/plans")) return plans();
       return method === "POST" ? new Response(null, { status: 204 }) : json(200, { ...student, status: "PENDING" });
     });
     renderWithQuery(<StudentDetail />);
@@ -171,6 +186,39 @@ describe("StudentDetail", () => {
 
     expect(await screen.findByText("Aluno desativado.")).toBeInTheDocument();
     expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual(["/api/students/s1/deactivate"]);
+  });
+
+  it("desativar o aluno também atualiza a matrícula na tela (F9)", async () => {
+    let status = "ACTIVE";
+    const membership = {
+      id: "m1", studentId: "s1", planId: "p1", planName: "Trimestral", priceCents: 27000,
+      periodMonths: 3, startsOn: "2026-12-01",
+    };
+    fakeApi((url, method) => {
+      if (url === "/api/me") return me("ADMIN");
+      if (url.startsWith("/api/instructors")) return instructors();
+      if (url.startsWith("/api/plans")) return plans();
+      if (method === "POST") {
+        status = "INACTIVE";
+        return new Response(null, { status: 204 });
+      }
+      if (!url.includes("/memberships")) return json(200, { ...student, status });
+      const current =
+        status === "ACTIVE"
+          ? { ...membership, status: "ACTIVE", endsOn: null }
+          : { ...membership, status: "CANCELLED", endsOn: "2026-12-27" };
+      return json(200, { content: [current], page: 0, size: 100, totalElements: 1, totalPages: 1 });
+    });
+    renderWithQuery(<StudentDetail />);
+
+    expect(await screen.findByRole("button", { name: "Cancelar matrícula" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Desativar aluno" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Desativar Ana Souza?" });
+    expect(dialog).toHaveTextContent("A matrícula ativa é cancelada.");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Desativar" }));
+
+    expect(await screen.findByText("Reative o aluno para matricular.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancelar matrícula" })).not.toBeInTheDocument();
   });
 
   it("INSTRUCTOR só lê: sem formulário e sem desativar", async () => {

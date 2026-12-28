@@ -27,6 +27,10 @@ export type CreateInstructorInput = Schemas["CreateInstructorRequest"];
 
 export type Plan = Required<Schemas["PlanResponse"]>
 export type PlanInput = Schemas["PlanRequest"]
+
+export type Membership = Required<Omit<Schemas["MembershipResponse"], "endsOn">> & { endsOn?: string | null };
+export type CreateMembershipInput = Schemas["CreateMembershipRequest"];
+
 export type UserStatus = User["status"]
 
 

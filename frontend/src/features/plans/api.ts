@@ -3,8 +3,8 @@ import { queryString } from "@/lib/api/query-string";
 import type { PageResponse, Plan, PlanInput } from "@/lib/api/types"
 
 
-export const listPlans = ({page, q, size}: { page: number; q: string; size?: number}) => 
-  api<PageResponse<Plan>>(`/api/plans${queryString({q, page, size})}`, {method: "GET", })
+export const listPlans = ({page, q, size, active}: { page: number; q: string; size?: number; active?: boolean}) => 
+  api<PageResponse<Plan>>(`/api/plans${queryString({q, page, size, active})}`, {method: "GET", })
 
 export const getPlan = (id: string) => api<Plan>(`/api/plans/${id}`,{ method: "GET"})
 

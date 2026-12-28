@@ -7,10 +7,7 @@ import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.audit.AuditAction;
 import com.gymapp.shared.audit.AuditService;
 import com.gymapp.shared.error.ConflictException;
-import com.gymapp.shared.error.InvalidDataException;
 import com.gymapp.shared.error.NotFoundException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,7 +22,6 @@ import java.util.UUID;
 @Service
 public class MembershipService {
 
-    private static final Logger log = LoggerFactory.getLogger(MembershipService.class);
     private final MembershipRepository membershipRepository;
     private final PlanRepository planRepository;
     private final StudentService studentService;
@@ -44,7 +40,7 @@ public class MembershipService {
     public MembershipResponse enroll(CreateMembershipRequest request){
         StudentResponse student = studentService.find(request.studentId());
         if(student.status() == UserStatus.INACTIVE) throw new ConflictException("Aluno inativo", "STUDENT_INACTIVE");
-        Plan plan = planRepository.findById(request.planId()).orElseThrow(() -> new NotFoundException("Plano nao encontrado", "PLAN_NOT_FOUND"));
+        Plan plan = planRepository.findById(request.planId()).orElseThrow(() -> new NotFoundException("Plano não encontrado", "PLAN_NOT_FOUND"));
         if(membershipRepository.existsByStudentIdAndStatus(student.id(), MembershipStatus.ACTIVE)) throw alreadyEnrolled();
         Membership membership = Membership.start(student.id(), plan, request.startsOn(), LocalDate.now(clock));
         try {
@@ -64,10 +60,9 @@ public class MembershipService {
 
     @Transactional
     public void cancel(UUID id, String reason, UUID actor){
-        Membership membership = membershipRepository.findById(id).orElseThrow(() -> new NotFoundException("A matricula não foi encontrado", "MEMBERSHIP_NOT_FOUND"));
+        Membership membership = membershipRepository.findById(id).orElseThrow(() -> new NotFoundException("A matrícula não foi encontrada", "MEMBERSHIP_NOT_FOUND"));
         cancel(membership, reason, actor);
     }
-
 
     @Transactional
     public void cancelActiveOf(UUID studentId, String reason, UUID actor){
@@ -76,7 +71,7 @@ public class MembershipService {
     }
 
     private ConflictException alreadyEnrolled(){
-        return new ConflictException("Aluno já possui uma matricula ativa", "ALREADY_ENROLLED");
+        return new ConflictException("Aluno já possui uma matrícula ativa", "ALREADY_ENROLLED");
     }
 
     private void cancel(Membership membership, String reason, UUID actor){
