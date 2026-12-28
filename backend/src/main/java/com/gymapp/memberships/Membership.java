@@ -42,6 +42,9 @@ public class Membership {
 
     private LocalDate endsOn;
 
+    @Version
+    private Long version;
+
     @CreationTimestamp
     private ZonedDateTime createdAt;
 

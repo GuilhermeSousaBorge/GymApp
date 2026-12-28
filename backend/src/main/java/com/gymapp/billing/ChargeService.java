@@ -2,18 +2,27 @@ package com.gymapp.billing;
 
 import com.gymapp.memberships.MembershipCancelled;
 import com.gymapp.memberships.MembershipStarted;
+import com.gymapp.shared.audit.AuditAction;
+import com.gymapp.shared.audit.AuditService;
+import com.gymapp.shared.error.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
 public class ChargeService {
 
     private final ChargeRepository chargeRepository;
+    private final Clock clock;
+    private final AuditService auditService;
 
-    public ChargeService(ChargeRepository chargeRepository) {
+    public ChargeService(ChargeRepository chargeRepository, Clock clock, AuditService auditService) {
         this.chargeRepository = chargeRepository;
+        this.clock = clock;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -26,5 +35,31 @@ public class ChargeService {
     public void cancelUpcoming(MembershipCancelled cancelled){
         chargeRepository.findByMembershipIdAndStatusAndDueDateAfter(cancelled.membershipId(), ChargeStatus.PENDING, cancelled.cancelledDate())
                 .forEach(Charge::cancel);
+    }
+
+    @Transactional
+    public void pay(UUID id, PayChargeRequest request, UUID actorId){
+        Charge charge = find(id);
+        charge.pay(request.method(), request.paidOn(), LocalDate.now(clock));
+        String reason = request.method() + " em " + charge.getPaidOn();
+        auditService.record(actorId, AuditAction.CHARGE_PAID, charge.getId(), reason);
+    }
+
+    @Transactional
+    public void cancel(UUID id, ChargeReasonRequest request, UUID actorId){
+        Charge charge = find(id);
+        charge.cancel();
+        auditService.record(actorId, AuditAction.CHARGE_CANCELLED, charge.getId(), request.reason());
+    }
+
+    @Transactional
+    public void reopen(UUID id, ChargeReasonRequest request, UUID actorId){
+        Charge charge = find(id);
+        charge.reopen(LocalDate.now(clock));
+        auditService.record(actorId, AuditAction.CHARGE_REOPENED, charge.getId(), request.reason());
+    }
+
+    private Charge find(UUID id){
+        return chargeRepository.findById(id).orElseThrow(() -> new NotFoundException("Mensalidade não encontrada", "CHARGE_NOT_FOUND"));
     }
 }
