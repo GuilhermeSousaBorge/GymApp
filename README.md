@@ -24,6 +24,17 @@ cd backend && ./mvnw spring-boot:run     # API em http://localhost:8080 (Swagger
 cd frontend && pnpm install && pnpm dev     # App em http://localhost:3000
 ```
 
+### Dados para testar na mão
+
+Com o backend já iniciado uma vez (é ele que cria as tabelas e o admin), na raiz do projeto:
+
+```bash
+docker compose cp backend/dev/dados-de-teste.sql postgres:dados-de-teste.sql
+docker compose exec postgres psql -U gymapp -d gymapp -v ON_ERROR_STOP=1 -f dados-de-teste.sql
+```
+
+Entre com `aluno@gymapp.test` ou `instrutor@gymapp.test`, senha `teste12345`. Rodar de novo devolve esses dados ao estado inicial, com as datas a partir de hoje, sem mexer no que você cadastrou em outros alunos e planos.
+
 ## Documentação
 
 | Documento | Conteúdo |
