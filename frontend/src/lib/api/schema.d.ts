@@ -155,7 +155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["list_2"];
         put?: never;
         post: operations["enroll"];
         delete?: never;
@@ -187,7 +187,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -404,6 +404,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/csrf": {
         parameters: {
             query?: never;
@@ -603,6 +667,97 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        MembershipSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            studentId?: string;
+            studentName?: string;
+            planName?: string;
+            /** Format: int64 */
+            priceCents?: number;
+            /** Format: int32 */
+            periodMonths?: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "CANCELLED";
+            /** Format: date */
+            startsOn?: string;
+            /** Format: date */
+            endsOn?: string;
+        };
+        PageResponseMembershipSummaryResponse: {
+            content?: components["schemas"]["MembershipSummaryResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ChargeResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            amountCents?: number;
+            /** Format: date */
+            dueDate?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "OVERDUE" | "PAID" | "CANCELLED";
+            /** Format: date */
+            paidOn?: string;
+            /** @enum {string} */
+            method?: "PIX" | "CARD" | "CASH" | "BOLETO";
+        };
+        PageResponseChargeResponse: {
+            content?: components["schemas"]["ChargeResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ChargeSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            studentId?: string;
+            studentName?: string;
+            /** Format: int64 */
+            amountCents?: number;
+            /** Format: date */
+            dueDate?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "OVERDUE" | "PAID" | "CANCELLED";
+            /** Format: date */
+            paidOn?: string;
+            /** @enum {string} */
+            method?: "PIX" | "CARD" | "CASH" | "BOLETO";
+        };
+        PageResponseChargeSummaryResponse: {
+            content?: components["schemas"]["ChargeSummaryResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        BillingSummaryResponse: {
+            month?: string;
+            /** Format: int64 */
+            receivedCents?: number;
+            /** Format: int64 */
+            pendingCents?: number;
+            /** Format: int64 */
+            overdueCents?: number;
         };
         CsrfToken: {
             parameterName?: string;
@@ -914,6 +1069,30 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query: {
+                status?: "ACTIVE" | "CANCELLED";
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseMembershipSummaryResponse"];
+                };
+            };
+        };
+    };
     enroll: {
         parameters: {
             query?: never;
@@ -962,7 +1141,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query: {
                 q?: string;
@@ -1291,6 +1470,95 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MembershipResponse"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseChargeResponse"];
+                };
+            };
+        };
+    };
+    list_5: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "OVERDUE" | "PAID" | "CANCELLED";
+                month?: string;
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseChargeSummaryResponse"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BillingSummaryResponse"];
                 };
             };
         };

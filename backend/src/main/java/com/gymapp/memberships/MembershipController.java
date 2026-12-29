@@ -30,6 +30,14 @@ public class MembershipController {
         return ResponseEntity.status(HttpStatus.CREATED).body(membershipService.enroll(request));
     }
 
+    @GetMapping("/api/memberships")
+    public ResponseEntity<PageResponse<MembershipSummaryResponse>> list(
+            @RequestParam(required = false) MembershipStatus status,
+            @RequestParam(required = false) String q,
+            @PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(membershipService.list(status, q, pageable));
+    }
+
     // fica aqui, e não no StudentController: people não pode conhecer memberships
     @GetMapping("/api/students/{studentId}/memberships")
     public ResponseEntity<PageResponse<MembershipResponse>> history(@PathVariable UUID studentId, @PageableDefault(size = 20) Pageable pageable){

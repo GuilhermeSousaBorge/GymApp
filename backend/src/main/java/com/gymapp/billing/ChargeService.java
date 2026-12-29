@@ -3,14 +3,19 @@ package com.gymapp.billing;
 import com.gymapp.memberships.ActiveMembership;
 import com.gymapp.memberships.MembershipCancelled;
 import com.gymapp.memberships.MembershipStarted;
+import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.audit.AuditAction;
 import com.gymapp.shared.audit.AuditService;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -54,6 +59,31 @@ public class ChargeService {
     @Transactional
     public int markOverdue(LocalDate today){
         return chargeRepository.markOverdue(today);
+    }
+
+    /** status, month e q são filtros opcionais: nulo quer dizer "sem filtro". month é o mês do vencimento. */
+    @Transactional(readOnly = true)
+    public PageResponse<ChargeSummaryResponse> list(ChargeStatus status, YearMonth month, String q, Pageable pageable){
+        LocalDate from = month == null ? null : month.atDay(1);
+        LocalDate to = month == null ? null : month.atEndOfMonth();
+        Page<ChargeSummaryResponse> list = chargeRepository.search(status, from, to, q == null ? "" : q, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+        return PageResponse.from(list);
+    }
+
+    /** month nulo quer dizer o mês de hoje. */
+    @Transactional(readOnly = true)
+    public BillingSummaryResponse summary(YearMonth month){
+        YearMonth reference = month == null ? YearMonth.now(clock) : month;
+        LocalDate from = reference.atDay(1);
+        LocalDate to = reference.atEndOfMonth();
+        return new BillingSummaryResponse(reference.toString(), chargeRepository.sumReceived(from, to), chargeRepository.sumPending(from, to), chargeRepository.sumOverdue());
+    }
+
+    /** As mensalidades de quem está logado. userId é o id do usuário (do token), e não o do aluno. */
+    @Transactional(readOnly = true)
+    public PageResponse<ChargeResponse> listOfUser(UUID userId, Pageable pageable){
+        Page<Charge> charges = chargeRepository.findByUserId(userId, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+        return PageResponse.from(charges.map(ChargeResponse::from));
     }
 
     @Transactional
