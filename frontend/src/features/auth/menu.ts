@@ -13,6 +13,7 @@ export const menuFor = (role: Role): MenuItem[] => {
                 { label: "Início", href: "/" },
                 { label: "Alunos", href: "/alunos" },
                 { label: "Planos", href: "/planos"},
+                { label: "Financeiro", href: "/financeiro" },
                 { label: "Instrutores", href: "/instrutores" },
                 { label: "Usuários", href: "/usuarios" }
             ];
