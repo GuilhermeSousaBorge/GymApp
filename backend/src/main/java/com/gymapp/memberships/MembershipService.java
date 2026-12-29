@@ -63,6 +63,18 @@ public class MembershipService {
         return PageResponse.from(membershipResponsePage.map(MembershipResponse::from));
     }
 
+    /** status e q são filtros opcionais: nulo quer dizer "sem filtro". */
+    @Transactional(readOnly = true)
+    public PageResponse<MembershipSummaryResponse> list(MembershipStatus status, String q, Pageable pageable){
+        return PageResponse.from(membershipRepository.search(status, q == null ? "" : q, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize())));
+    }
+
+    /** A matrícula ativa de quem está logado. userId é o id do usuário (do token), e não o do aluno. */
+    @Transactional(readOnly = true)
+    public MembershipResponse activeOfUser(UUID userId){
+        throw new UnsupportedOperationException("B20, passo 4");
+    }
+
     /** Todas de uma vez, sem paginar: é uma academia só, e o job diário precisa de todas. */
     @Transactional(readOnly = true)
     public List<ActiveMembership> listActive(){

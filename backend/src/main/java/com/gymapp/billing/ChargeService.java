@@ -3,14 +3,17 @@ package com.gymapp.billing;
 import com.gymapp.memberships.ActiveMembership;
 import com.gymapp.memberships.MembershipCancelled;
 import com.gymapp.memberships.MembershipStarted;
+import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.audit.AuditAction;
 import com.gymapp.shared.audit.AuditService;
 import com.gymapp.shared.error.NotFoundException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -54,6 +57,24 @@ public class ChargeService {
     @Transactional
     public int markOverdue(LocalDate today){
         return chargeRepository.markOverdue(today);
+    }
+
+    /** status, month e q são filtros opcionais: nulo quer dizer "sem filtro". month é o mês do vencimento. */
+    @Transactional(readOnly = true)
+    public PageResponse<ChargeSummaryResponse> list(ChargeStatus status, YearMonth month, String q, Pageable pageable){
+        throw new UnsupportedOperationException("B20, passo 1");
+    }
+
+    /** month nulo quer dizer o mês de hoje. */
+    @Transactional(readOnly = true)
+    public BillingSummaryResponse summary(YearMonth month){
+        throw new UnsupportedOperationException("B20, passo 3");
+    }
+
+    /** As mensalidades de quem está logado. userId é o id do usuário (do token), e não o do aluno. */
+    @Transactional(readOnly = true)
+    public PageResponse<ChargeResponse> listOfUser(UUID userId, Pageable pageable){
+        throw new UnsupportedOperationException("B20, passo 5");
     }
 
     @Transactional

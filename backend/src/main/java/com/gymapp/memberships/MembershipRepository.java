@@ -21,6 +21,23 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     """)
     Page<Membership> findHistory(UUID studentId, Pageable pageable);
 
+    /**
+     * A lista da academia. status nulo traz todas; q vazio também.
+     * O join por "on" cruza módulos só para LER: gravar continua passando pelo Service de cada um.
+     */
+    @Query("""
+    select new com.gymapp.memberships.MembershipSummaryResponse(
+        m.id, s.id, u.name, p.name, m.price, m.periodMonths, m.status, m.startsOn, m.endsOn)
+    from Membership m
+    join m.plan p
+    join com.gymapp.people.Student s on s.id = m.studentId
+    join com.gymapp.auth.User u on u.id = s.userId
+    where (:status is null or m.status = :status)
+    and lower(u.name) like lower(concat('%', :q, '%'))
+    order by u.name, m.startsOn desc, m.id
+    """)
+    Page<MembershipSummaryResponse> search(MembershipStatus status, String q, Pageable pageable);
+
     List<Membership> findAllByStatus(MembershipStatus status);
 
     Optional<Membership> findByStudentIdAndStatus(UUID studentId, MembershipStatus status);
