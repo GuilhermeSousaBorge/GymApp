@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -39,13 +41,19 @@ public class ChargeService {
     }
 
     /** Cria as mensalidades que faltam, com vencimento até limit (inclusive). */
+    @Transactional
     public void generateUntil(ActiveMembership membership, LocalDate limit){
-        throw new UnsupportedOperationException("B19, passo 2");
+        Set<LocalDate> existing = chargeRepository.findDueDate(membership.membershipId());
+        List<LocalDate> dueDatesUntilLimit = new BillingSchedule(membership.startsOn(), membership.periodMonths()).dueDatesUntil(limit);
+        dueDatesUntilLimit.stream()
+                .filter(dueDate -> !existing.contains(dueDate))
+                .forEach(dueDate -> chargeRepository.save(Charge.issue(membership.membershipId(), membership.price(), dueDate)));
     }
 
     /** Marca como atrasada toda pendente que venceu antes de today. Devolve quantas mudaram. */
+    @Transactional
     public int markOverdue(LocalDate today){
-        throw new UnsupportedOperationException("B19, passo 3");
+        return chargeRepository.markOverdue(today);
     }
 
     @Transactional

@@ -1,6 +1,7 @@
 package com.gymapp.billing;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /** O calendário de cobrança de uma matrícula: diz quando vence cada mensalidade. */
@@ -13,6 +14,12 @@ public record BillingSchedule(LocalDate startsOn, int periodMonths) {
 
     /** Todos os vencimentos, do primeiro até limit (inclusive). Vazio se a matrícula só começa depois. */
     public List<LocalDate> dueDatesUntil(LocalDate limit){
-        throw new UnsupportedOperationException("B19, passo 1");
+        int n = 0;
+        List<LocalDate> dues = new ArrayList<>();
+        while (!dueDate(n).isAfter(limit)){
+            dues.add(dueDate(n));
+            n++;
+        }
+        return dues;
     }
 }
