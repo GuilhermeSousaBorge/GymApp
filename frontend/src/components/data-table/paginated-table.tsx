@@ -46,6 +46,7 @@ export function PaginatedTable<T>({
   columns,
   rowKey,
   searchLabel,
+  filters
 }: Props<T>) {
   const router = useRouter();
   const pathname = usePathname();
@@ -64,14 +65,16 @@ export function PaginatedTable<T>({
   }
 
   const query = useQuery({
-    queryKey: [queryKey, { page, q }],
+    queryKey: [queryKey, { page, q , ...filters}],
     queryFn: () => fetchPage({ page, q }),
     // mantém a página anterior na tela enquanto a próxima carrega (não pisca)
     placeholderData: keepPreviousData,
   });
 
   function goTo(nextPage: number, nextQ: string) {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams);
+    params.delete("q");
+    params.delete("page");
     if (nextQ) params.set("q", nextQ);
     if (nextPage > 0) params.set("page", String(nextPage));
     const text = params.toString();
