@@ -38,6 +38,14 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     """)
     Page<MembershipSummaryResponse> search(MembershipStatus status, String q, Pageable pageable);
 
+    /** userId é o id do usuário; a matrícula guarda o do aluno, por isso o join com Student. */
+    @Query("""
+    select m from Membership m join fetch m.plan
+    join com.gymapp.people.Student s on s.id = m.studentId
+    where s.userId = :userId and m.status = com.gymapp.memberships.MembershipStatus.ACTIVE
+    """)
+    Optional<Membership> findActiveByUserId(UUID userId);
+
     List<Membership> findAllByStatus(MembershipStatus status);
 
     Optional<Membership> findByStudentIdAndStatus(UUID studentId, MembershipStatus status);

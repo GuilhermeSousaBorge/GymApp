@@ -72,7 +72,9 @@ public class MembershipService {
     /** A matrícula ativa de quem está logado. userId é o id do usuário (do token), e não o do aluno. */
     @Transactional(readOnly = true)
     public MembershipResponse activeOfUser(UUID userId){
-        throw new UnsupportedOperationException("B20, passo 4");
+        return membershipRepository.findActiveByUserId(userId)
+                .map(MembershipResponse::from)
+                .orElseThrow(() -> new NotFoundException("Você não tem uma matrícula ativa", "MEMBERSHIP_NOT_FOUND"));
     }
 
     /** Todas de uma vez, sem paginar: é uma academia só, e o job diário precisa de todas. */
