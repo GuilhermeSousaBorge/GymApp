@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -60,6 +61,12 @@ public class MembershipService {
         studentService.find(studentId);
         Page<Membership> membershipResponsePage = membershipRepository.findHistory(studentId, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
         return PageResponse.from(membershipResponsePage.map(MembershipResponse::from));
+    }
+
+    /** Todas de uma vez, sem paginar: é uma academia só, e o job diário precisa de todas. */
+    @Transactional(readOnly = true)
+    public List<ActiveMembership> listActive(){
+        return membershipRepository.findAllByStatus(MembershipStatus.ACTIVE).stream().map(ActiveMembership::from).toList();
     }
 
     @Transactional

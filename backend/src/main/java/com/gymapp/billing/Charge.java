@@ -120,6 +120,6 @@ public class Charge {
     }
 
     private void checkStatus(){
-        if(this.status == ChargeStatus.PAID || this.status == ChargeStatus.CANCELLED) throw  new ConflictException("A mensalidade não esta em aberto", "CHARGE_NOT_OPEN");
+        if(this.status == ChargeStatus.PAID || this.status == ChargeStatus.CANCELLED) throw new ConflictException("A mensalidade não está em aberto", "CHARGE_NOT_OPEN");
     }
 }

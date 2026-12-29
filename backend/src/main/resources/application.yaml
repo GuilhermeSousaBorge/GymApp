@@ -46,6 +46,14 @@ app:
     invite-ttl: P7D
     reset-ttl: PT1H
 
+  # Job diário das mensalidades (horário de São Paulo)
+  billing:
+    # cada mensalidade nasce este número de dias antes de vencer
+    days-ahead: 10
+    scheduler:
+      enabled: true
+      cron: "0 0 3 * * *"
+
 # OpenAPI: JSON em /v3/api-docs (usado pelo "pnpm api:types") e tela em /swagger-ui
 springdoc:
   api-docs:

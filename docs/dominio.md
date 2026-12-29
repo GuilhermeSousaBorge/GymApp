@@ -28,7 +28,7 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 - Um aluno tem no máximo uma matrícula ativa.
 - A matrícula guarda o preço do dia; mudar o plano não altera matrículas existentes.
 - Matricular já gera a primeira mensalidade, que vence no início da matrícula. As seguintes contam sempre a partir do início (`início + n períodos`), para quem começa no dia 31 não perder o dia.
-- Um job diário gera a próxima mensalidade de cada matrícula ativa e marca como `OVERDUE` as vencidas sem pagamento. O job é idempotente (uma mensalidade por matrícula e vencimento).
+- Um job diário gera a próxima mensalidade de cada matrícula ativa e marca como `OVERDUE` as vencidas sem pagamento. Cada mensalidade nasce 10 dias antes de vencer (`app.billing.days-ahead`), e o job também roda quando o backend sobe. O job é idempotente (uma mensalidade por matrícula e vencimento).
 - Cancelar uma matrícula vale na hora e pede um motivo. Desativar o aluno cancela a matrícula dele junto. As mensalidades que ainda vão vencer são canceladas; a de hoje e as atrasadas continuam devidas.
 - A baixa é sempre no valor cheio e nunca com data futura. Dá para desfazer: a mensalidade volta para pendente, ou para atrasada se já venceu.
 - Duas pessoas mudando a mesma mensalidade ou matrícula ao mesmo tempo: vale a primeira, e a segunda recebe um aviso para atualizar a tela.

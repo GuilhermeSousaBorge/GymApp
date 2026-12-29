@@ -1,5 +1,6 @@
 package com.gymapp.billing;
 
+import com.gymapp.memberships.ActiveMembership;
 import com.gymapp.memberships.MembershipCancelled;
 import com.gymapp.memberships.MembershipStarted;
 import com.gymapp.shared.audit.AuditAction;
@@ -10,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -35,6 +38,22 @@ public class ChargeService {
     public void cancelUpcoming(MembershipCancelled cancelled){
         chargeRepository.findByMembershipIdAndStatusAndDueDateAfter(cancelled.membershipId(), ChargeStatus.PENDING, cancelled.cancelledDate())
                 .forEach(Charge::cancel);
+    }
+
+    /** Cria as mensalidades que faltam, com vencimento até limit (inclusive). */
+    @Transactional
+    public void generateUntil(ActiveMembership membership, LocalDate limit){
+        Set<LocalDate> existing = chargeRepository.findDueDate(membership.membershipId());
+        List<LocalDate> dueDatesUntilLimit = new BillingSchedule(membership.startsOn(), membership.periodMonths()).dueDatesUntil(limit);
+        dueDatesUntilLimit.stream()
+                .filter(dueDate -> !existing.contains(dueDate))
+                .forEach(dueDate -> chargeRepository.save(Charge.issue(membership.membershipId(), membership.price(), dueDate)));
+    }
+
+    /** Marca como atrasada toda pendente que venceu antes de today. Devolve quantas mudaram. */
+    @Transactional
+    public int markOverdue(LocalDate today){
+        return chargeRepository.markOverdue(today);
     }
 
     @Transactional
