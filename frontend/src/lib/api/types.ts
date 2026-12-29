@@ -31,6 +31,15 @@ export type PlanInput = Schemas["PlanRequest"]
 export type Membership = Required<Omit<Schemas["MembershipResponse"], "endsOn">> & { endsOn?: string | null };
 export type CreateMembershipInput = Schemas["CreateMembershipRequest"];
 
+export type ChargeSummary = Required<Omit<Schemas["ChargeSummaryResponse"], "paidOn" | "method">> & {
+  paidOn?: string | null;
+  method?: PaymentMethod | null;
+};
+export type ChargeStatus = NonNullable<Schemas["ChargeSummaryResponse"]["status"]>;
+export type PayChargeInput = Schemas["PayChargeRequest"];
+export type PaymentMethod = PayChargeInput["method"];
+export type BillingSummary = Required<Schemas["BillingSummaryResponse"]>;
+
 export type UserStatus = User["status"]
 
 

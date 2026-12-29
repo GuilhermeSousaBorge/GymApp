@@ -1,6 +1,6 @@
 # Frontend: telas e padrões visuais
 
-As telas da Fase 1 e as de planos e matrícula (Fase 2) estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
+As telas da Fase 1 e as de planos, matrícula e financeiro (Fase 2) estão funcionando e estilizadas, seguindo o desenho "Design do GymApp" (projeto no Claude Design).
 
 ## Telas
 
@@ -16,6 +16,7 @@ As telas da Fase 1 e as de planos e matrícula (Fase 2) estão funcionando e est
 | `/planos` | ADMIN | `features/plans/components/plans-list.tsx` |
 | `/planos/novo` | ADMIN | `features/plans/components/new-plan-form.tsx` |
 | `/planos/[id]` | ADMIN | `features/plans/components/plan-detail.tsx` |
+| `/financeiro` | ADMIN | `features/billing/components/charges-page.tsx` |
 | `/instrutores` | ADMIN | `features/instructors/components/instructors-list.tsx` |
 | `/instrutores/novo` | ADMIN | `features/instructors/components/new-instructor-form.tsx` |
 | `/usuarios` | ADMIN | `features/users/components/users-list.tsx` |
@@ -46,7 +47,7 @@ Use estas antes de criar uma nova (caminhos em `frontend/src/components/`).
 | --- | --- |
 | `layout/app-shell.tsx` e `layout/sidebar-content.tsx` | menu lateral; no celular vira um painel aberto pelo botão "Menu" |
 | `layout/page-header.tsx` | título da página e ação principal |
-| `data-table/paginated-table.tsx` | busca, tabela, paginação, carregando, erro e vazio |
+| `data-table/paginated-table.tsx` | busca, filtros, tabela, paginação, carregando, erro e vazio |
 | `ui/field.tsx` | `Field`, `TextareaField` e `SelectField`, com rótulo e erro |
 | `ui/message.tsx` | mensagem de erro, sucesso ou lista vazia |
 | `ui/button.tsx` | botões; para um link com cara de botão, use `buttonVariants()` |
