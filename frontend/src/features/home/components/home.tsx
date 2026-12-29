@@ -30,7 +30,14 @@ export function Home() {
       <PageHeader title="Início" />
 
       {role === "STUDENT" ? (
-        <Message variant="empty">Seus treinos vão aparecer aqui.</Message>
+        <div className="flex flex-col items-start gap-5">
+          <div className="w-full">
+            <Message variant="empty">Seus treinos vão aparecer aqui.</Message>
+          </div>
+          <Link href="/minha-matricula" className={buttonVariants({ variant: "outline" })}>
+            Ver minha matrícula
+          </Link>
+        </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           <StatCard

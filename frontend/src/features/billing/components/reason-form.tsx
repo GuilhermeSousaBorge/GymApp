@@ -4,7 +4,6 @@ import type { ChargeSummary } from "@/lib/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ReasonFormData, reasonSchema } from "../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CancelFormData } from "@/features/memberships/schemas";
 import { useForm } from "react-hook-form";
 import { formMessage } from "@/lib/forms/apply-api-error";
 import Message from "@/components/ui/message";
@@ -26,7 +25,7 @@ export function ReasonForm({ charge, action, confirmLabel, onDone }: Props) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<CancelFormData>({
+  } = useForm<ReasonFormData>({
     resolver: zodResolver(reasonSchema),
     defaultValues: { reason: "" },
   });

@@ -2,7 +2,7 @@
 
 Sistema de gestão de **uma academia**: cadastro de alunos, planos de mensalidade, matrículas, controle de pagamentos e inadimplência, e fichas de treino que o aluno acompanha pelo celular.
 
-> **Status:** reescrita em andamento (Fase 0). O código antigo está em [`legacy/`](legacy/) apenas como referência e será removido quando os módulos novos o substituírem.
+> **Status:** reescrita em andamento (Fases 1 e 2 prontas: acesso, alunos, instrutores, planos, matrículas e financeiro). O código antigo está em [`legacy/`](legacy/) apenas como referência e será removido quando os módulos novos o substituírem.
 
 ## Stack
 

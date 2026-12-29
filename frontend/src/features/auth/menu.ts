@@ -25,6 +25,7 @@ export const menuFor = (role: Role): MenuItem[] => {
         case "STUDENT":
             return [
                 { label: "Início", href: "/" },
+                { label: "Minha matrícula", href: "/minha-matricula" },
             ];
     }
 }

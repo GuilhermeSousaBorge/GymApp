@@ -34,6 +34,19 @@ describe("SummaryPanel", () => {
     expect(calls[0].url).toBe("/api/billing/summary");
   });
 
+  it("A receber e Atrasado levam para a lista já filtrada (F11, passo 4)", async () => {
+    fakeApi(() => json(200, summary));
+    renderWithQuery(<SummaryPanel month="2027-01" />);
+
+    const params = async (name: string) => {
+      const url = new URL((await screen.findByRole<HTMLAnchorElement>("link", { name })).href);
+      return { path: url.pathname, ...Object.fromEntries(url.searchParams) };
+    };
+    expect(await params("A receber")).toEqual({ path: "/financeiro", month: "2027-01", status: "PENDING" });
+    expect(await params("Atrasado")).toEqual({ path: "/financeiro", month: "todos", status: "OVERDUE" });
+    expect(screen.queryByRole("link", { name: "Recebido" })).not.toBeInTheDocument();
+  });
+
   it("mostra o erro da API", async () => {
     fakeApi(() => problem(500, "INTERNAL", "Algo deu errado"));
     renderWithQuery(<SummaryPanel month="2027-01" />);
