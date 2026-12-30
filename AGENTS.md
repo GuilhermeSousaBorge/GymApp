@@ -25,7 +25,7 @@ O Guilherme escreve o código desta reescrita para aprender backend. O papel do 
 ```bash
 docker compose up -d
 cd backend && ./mvnw verify          # build + testes
-cd frontend && npm run lint && npm run build
+cd frontend && pnpm lint && pnpm test && pnpm build
 ```
 
 ## Não faça

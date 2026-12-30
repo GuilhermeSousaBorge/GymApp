@@ -19,7 +19,7 @@ O `api:types` precisa do backend rodando em `http://localhost:8080`. Rode de nov
 
 O navegador só chama `/api/*` no próprio domínio. O rewrite do `next.config.ts` repassa para o backend (`API_INTERNAL_URL`, padrão `http://localhost:8080`). A autenticação é só por cookies HttpOnly: nenhum código do front lê ou guarda token (ADR 004).
 
-## Bibliotecas da Fase 1
+## Bibliotecas principais
 
 | Biblioteca | Para quê |
 | --- | --- |

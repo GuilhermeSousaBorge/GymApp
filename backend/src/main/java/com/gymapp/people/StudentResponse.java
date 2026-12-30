@@ -2,8 +2,6 @@ package com.gymapp.people;
 
 import com.gymapp.auth.UserResponse;
 import com.gymapp.auth.UserStatus;
-import com.gymapp.shared.domain.Cpf;
-import com.gymapp.shared.domain.Email;
 
 import java.time.LocalDate;
 import java.util.UUID;

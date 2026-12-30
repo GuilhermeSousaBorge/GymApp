@@ -41,7 +41,7 @@ Entre com `aluno@gymapp.test` ou `instrutor@gymapp.test`, senha `teste12345`. Ro
 | --- | --- |
 | [docs/arquitetura.md](docs/arquitetura.md) | Módulos, camadas, regras de código, autenticação e padrão da API |
 | [docs/dominio.md](docs/dominio.md) | Glossário, papéis e regras de negócio |
-| [docs/frontend.md](docs/frontend.md) | Telas, o que falta estilizar e limitações |
+| [docs/frontend.md](docs/frontend.md) | Telas, padrões visuais e limitações |
 | [docs/adr/](docs/adr/) | Decisões de arquitetura, uma por arquivo |
 | [AGENTS.md](AGENTS.md) | Como assistentes de IA devem trabalhar neste repositório |
 

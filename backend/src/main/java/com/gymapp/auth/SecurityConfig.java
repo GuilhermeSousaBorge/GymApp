@@ -82,14 +82,13 @@ public class SecurityConfig {
             ProblemDetailAuthenticationEntryPoint problemDetailAuthenticationEntryPoint,
             ProblemDetailAccessDeniedHandler problemDetailAccessDeniedHandler) throws Exception {
         http
-                // CSRF desligado só por enquanto: volta no B9, com o cookie XSRF-TOKEN
+                // CSRF ligado: o front lê o cookie XSRF-TOKEN e devolve no cabeçalho X-XSRF-TOKEN
                 .csrf(CsrfConfigurer::spa)
 
                 // Sem sessão no servidor: cada requisição se autentica sozinha pelo cookie
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 // O que é público; todo o resto exige estar logado.
-                // (B7 vai liberar /api/auth/login e /api/auth/refresh aqui)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/logout", "/api/auth/refresh", "/api/auth/csrf", "/api/auth/password/set", "/api/auth/password/forgot").permitAll()

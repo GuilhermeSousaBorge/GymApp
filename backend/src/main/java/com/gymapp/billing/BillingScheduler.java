@@ -7,7 +7,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /** Só o gatilho: diz QUANDO rodar. O que fazer está no BillingJob. */
-// B19, passo 5: faltam as anotações e os métodos (veja o guia)
 @Component
 @ConditionalOnProperty("app.billing.scheduler.enabled")
 public class BillingScheduler {
