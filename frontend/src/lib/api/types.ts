@@ -35,6 +35,8 @@ export type ChargeSummary = Required<Omit<Schemas["ChargeSummaryResponse"], "pai
   paidOn?: string | null;
   method?: PaymentMethod | null;
 };
+/** Uma mensalidade como o próprio aluno vê. */
+export type MyCharge = Omit<ChargeSummary, "studentId" | "studentName">;
 export type ChargeStatus = NonNullable<Schemas["ChargeSummaryResponse"]["status"]>;
 export type PayChargeInput = Schemas["PayChargeRequest"];
 export type PaymentMethod = PayChargeInput["method"];

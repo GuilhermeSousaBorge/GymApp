@@ -17,11 +17,12 @@ As telas da Fase 1 e as de planos, matrícula e financeiro (Fase 2) estão funci
 | `/planos/novo` | ADMIN | `features/plans/components/new-plan-form.tsx` |
 | `/planos/[id]` | ADMIN | `features/plans/components/plan-detail.tsx` |
 | `/financeiro` | ADMIN | `features/billing/components/charges-page.tsx` |
+| `/minha-matricula` | STUDENT | `features/memberships/components/my-membership.tsx`, `features/billing/components/next-charge-notice.tsx` e `my-charges.tsx` |
 | `/instrutores` | ADMIN | `features/instructors/components/instructors-list.tsx` |
 | `/instrutores/novo` | ADMIN | `features/instructors/components/new-instructor-form.tsx` |
 | `/usuarios` | ADMIN | `features/users/components/users-list.tsx` |
 
-A página de início mostra os totais e os atalhos de cadastro para o ADMIN, só o total dos próprios alunos para o INSTRUCTOR e um aviso para o STUDENT.
+A página de início mostra o resumo financeiro do mês, os totais e os atalhos de cadastro para o ADMIN, só o total dos próprios alunos para o INSTRUCTOR, e um aviso com o link da matrícula para o STUDENT.
 
 ## Cores e letras
 

@@ -9,6 +9,8 @@ import { useMe } from "@/features/auth/hooks";
 import { listInstructors } from "@/features/instructors/api";
 import { listStudents } from "@/features/students/api";
 import { StatCard } from "./stat-card";
+import { SummaryPanel } from "@/features/billing/components/summary-panel";
+import { currentMonth } from "@/lib/date";
 
 const SHORTCUTS = [
   { label: "Novo aluno", href: "/alunos/novo" },
@@ -28,9 +30,16 @@ export function Home() {
   return (
     <div className="flex flex-col gap-7">
       <PageHeader title="Início" />
-
+      {isAdmin && <SummaryPanel month={currentMonth()} />}
       {role === "STUDENT" ? (
-        <Message variant="empty">Seus treinos vão aparecer aqui.</Message>
+        <div className="flex flex-col items-start gap-5">
+          <div className="w-full">
+            <Message variant="empty">Seus treinos vão aparecer aqui.</Message>
+          </div>
+          <Link href="/minha-matricula" className={buttonVariants({ variant: "outline" })}>
+            Ver minha matrícula
+          </Link>
+        </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           <StatCard

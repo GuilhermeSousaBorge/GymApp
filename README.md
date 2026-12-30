@@ -2,7 +2,7 @@
 
 Sistema de gestão de **uma academia**: cadastro de alunos, planos de mensalidade, matrículas, controle de pagamentos e inadimplência, e fichas de treino que o aluno acompanha pelo celular.
 
-> **Status:** reescrita em andamento (Fase 0). O código antigo está em [`legacy/`](legacy/) apenas como referência e será removido quando os módulos novos o substituírem.
+> **Status:** reescrita em andamento (Fases 1 e 2 prontas: acesso, alunos, instrutores, planos, matrículas e financeiro). O código antigo está em [`legacy/`](legacy/) apenas como referência e será removido quando os módulos novos o substituírem.
 
 ## Stack
 
@@ -41,7 +41,7 @@ Entre com `aluno@gymapp.test` ou `instrutor@gymapp.test`, senha `teste12345`. Ro
 | --- | --- |
 | [docs/arquitetura.md](docs/arquitetura.md) | Módulos, camadas, regras de código, autenticação e padrão da API |
 | [docs/dominio.md](docs/dominio.md) | Glossário, papéis e regras de negócio |
-| [docs/frontend.md](docs/frontend.md) | Telas, o que falta estilizar e limitações |
+| [docs/frontend.md](docs/frontend.md) | Telas, padrões visuais e limitações |
 | [docs/adr/](docs/adr/) | Decisões de arquitetura, uma por arquivo |
 | [AGENTS.md](AGENTS.md) | Como assistentes de IA devem trabalhar neste repositório |
 

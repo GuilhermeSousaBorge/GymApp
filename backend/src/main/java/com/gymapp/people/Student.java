@@ -13,7 +13,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.util.Objects;
 import java.util.UUID;
 
 @Entity

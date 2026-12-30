@@ -65,7 +65,7 @@ src/app/(public)/     login, definir senha, esqueci a senha
 src/app/(app)/        área logada
 src/features/<x>/     api.ts, hooks.ts, schemas.ts, components/
 src/components/ui/    shadcn
-src/lib/api/          cliente e tipos gerados do OpenAPI (npm run api:types)
+src/lib/api/          cliente e tipos gerados do OpenAPI (pnpm api:types)
 src/proxy.ts          redireciona se não houver cookie de sessão
 ```
 

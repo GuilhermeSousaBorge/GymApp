@@ -1,7 +1,6 @@
 package com.gymapp.auth;
 
 import com.gymapp.shared.domain.Email;
-import com.gymapp.shared.error.InvalidDataException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

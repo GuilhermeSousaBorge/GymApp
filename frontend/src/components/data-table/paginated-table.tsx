@@ -31,7 +31,7 @@ type Props<T> = {
   rowKey: (row: T) => string;
   /** texto do campo de busca; sem ele, a lista não tem busca */
   searchLabel?: string;
-  /** outros filtros da tela, lidos da URL. F10, passo 1: falta usar (na chave do cache e ao trocar de página) */
+  /** outros filtros da tela, lidos da URL; entram na chave do cache, e trocar de página os mantém */
   filters?: Record<string, string | undefined>;
 };
 

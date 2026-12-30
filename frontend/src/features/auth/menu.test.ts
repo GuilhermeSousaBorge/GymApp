@@ -7,7 +7,7 @@ import { menuFor } from "./menu";
  *
  * - ADMIN vê tudo: Início, Alunos, Planos, Financeiro, Instrutores, Usuários
  * - INSTRUCTOR vê Início e Alunos
- * - STUDENT vê só Início (as telas dele vêm em fases futuras)
+ * - STUDENT vê Início e Minha matrícula
  *
  * Importante: esconder o link é só conforto visual. Quem protege os dados de
  * verdade é o backend (autorização no B10).
@@ -32,8 +32,11 @@ describe("menuFor", () => {
     ]);
   });
 
-  it("STUDENT vê só Início", () => {
-    expect(menuFor("STUDENT")).toEqual([{ href: "/", label: "Início" }]);
+  it("STUDENT vê Início e Minha matrícula", () => {
+    expect(menuFor("STUDENT")).toEqual([
+      { href: "/", label: "Início" },
+      { href: "/minha-matricula", label: "Minha matrícula" },
+    ]);
   });
 
   it("devolve uma lista nova a cada chamada (quem usa pode mexer sem estragar a dos outros)", () => {
