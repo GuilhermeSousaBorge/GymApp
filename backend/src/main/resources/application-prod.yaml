@@ -2,6 +2,15 @@
 spring:
   jpa:
     show-sql: false
+  mail:
+    port: ${MAIL_PORT:587}
+    properties:
+      mail:
+        smtp:
+          # só envia com a conexão criptografada (STARTTLS, porta 587)
+          starttls:
+            enable: true
+            required: true
 
 # A documentação da API fica só em dev
 springdoc:
