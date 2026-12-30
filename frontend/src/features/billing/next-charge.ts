@@ -1,7 +1,7 @@
 import type { MyCharge } from "@/lib/api/types";
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// F11, passo 2: escreva aqui (e apague este comentário e o de cima)
+
 export function nextCharge(charges: MyCharge[]): MyCharge | undefined {
-  return undefined;
+  const open = charges.filter(charge => charge.status === "PENDING" || charge.status === "OVERDUE")
+  return open.sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
 }
