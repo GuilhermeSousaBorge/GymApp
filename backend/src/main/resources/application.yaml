@@ -18,6 +18,16 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+    # vazios em dev: o Mailpit aceita sem login
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          # em milissegundos; o padrão do JavaMail é esperar para sempre
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
   data:
     web:
