@@ -7,7 +7,6 @@ import { nextCharge } from "../next-charge";
 import { formatDate } from "@/lib/date";
 import { formatMoney } from "@/lib/money";
 
-// F11, passo 3: escreva aqui (e apague este comentário)
 export function NextChargeNotice() {
 
   const myNextCharge = useQuery({
