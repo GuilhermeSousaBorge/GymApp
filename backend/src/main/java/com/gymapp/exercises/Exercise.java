@@ -1,5 +1,6 @@
 package com.gymapp.exercises;
 
+import com.gymapp.shared.error.InvalidDataException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,6 +11,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.ZonedDateTime;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -46,20 +49,47 @@ public class Exercise {
     protected Exercise() {
     }
 
+    private Exercise(String name, MuscleGroup muscleGroup, String equipment, String instructions, String videoUrl){
+
+        if(name == null || name.trim().isBlank()) throw new InvalidDataException("O nome do exercício não pode ser vazio", "INVALID_EXERCISE_NAME");
+        if(name.trim().length() > 120) throw new InvalidDataException("O nome deve conter no maximo 120 caracteres", "INVALID_EXERCISE_NAME");
+        if(muscleGroup == null) throw new InvalidDataException("O grupo muscular do exercício não pode ser vazio", "INVALID_MUSCLE_GROUP");
+        String url = validateFields(videoUrl);
+        if (url != null && !url.startsWith("https://")) throw new InvalidDataException("A url não é válida", "INVALID_VIDEO_URL");
+
+        this.id = UUID.randomUUID();
+        this.name = name.trim();
+        this.muscleGroup = muscleGroup;
+        this.equipment = validateFields(equipment);
+        this.videoUrl = url;
+        this.instructions = validateFields(instructions);
+        this.active = true;
+    }
+
     public static Exercise create(String name, MuscleGroup muscleGroup, String equipment, String instructions, String videoUrl) {
-        throw new UnsupportedOperationException("B21, passo 1");
+        return new Exercise(name, muscleGroup, equipment, instructions, videoUrl);
     }
 
     public void update(String name, MuscleGroup muscleGroup, String equipment, String instructions, String videoUrl) {
-        throw new UnsupportedOperationException("B21, passo 2");
+        if(name == null || name.trim().isBlank()) throw new InvalidDataException("O nome do exercício não pode ser vazio", "INVALID_EXERCISE_NAME");
+        if(name.trim().length() > 120) throw new InvalidDataException("O nome deve conter no maximo 120 caracteres", "INVALID_EXERCISE_NAME");
+        if(muscleGroup == null) throw new InvalidDataException("O grupo muscular do exercício não pode ser vazio", "INVALID_MUSCLE_GROUP");
+        String url = validateFields(videoUrl);
+        if (url != null && !url.startsWith("https://")) throw new InvalidDataException("A url não é válida", "INVALID_VIDEO_URL");
+
+        this.name = name.trim();
+        this.muscleGroup = muscleGroup;
+        this.equipment = validateFields(equipment);
+        this.videoUrl = url;
+        this.instructions = validateFields(instructions);
     }
 
     public void deactivate() {
-        throw new UnsupportedOperationException("B21, passo 2");
+        if(this.active) this.active = false;
     }
 
     public void activate() {
-        throw new UnsupportedOperationException("B21, passo 2");
+        if(!this.active) this.active = true;
     }
 
     public UUID getId() {
@@ -96,5 +126,9 @@ public class Exercise {
 
     public ZonedDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    private String validateFields(String field){
+        return field != null && !field.trim().isBlank() ? field.trim() : null;
     }
 }

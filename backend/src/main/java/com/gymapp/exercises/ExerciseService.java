@@ -4,6 +4,8 @@ import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.error.ConflictException;
 import com.gymapp.shared.error.NotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +54,13 @@ public class ExerciseService {
     /** Os três filtros são opcionais: nulo quer dizer "sem filtro". */
     @Transactional(readOnly = true)
     public PageResponse<ExerciseResponse> list(String q, MuscleGroup muscleGroup, Boolean active, Pageable pageable) {
-        throw new UnsupportedOperationException("B21, passo 3");
+
+       Page<Exercise> exercises = exerciseRepository.search(
+               muscleGroup,
+               active,
+               q == null ? "" : q,
+               PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+       return PageResponse.from(exercises.map(ExerciseResponse::from));
     }
 
     /** O flush manda o SQL agora, para o índice único do nome responder aqui dentro e virar 409. */
