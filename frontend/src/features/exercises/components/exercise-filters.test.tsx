@@ -62,4 +62,13 @@ describe("ExerciseFilters", () => {
 
     expect(lastUrl()).toEqual({ active: "true" });
   });
+
+  it("quando os filtros saem da URL, os campos voltam para Todos", () => {
+    const { rerender } = render(<ExerciseFilters muscleGroup="CHEST" active />);
+
+    rerender(<ExerciseFilters />);
+
+    expect(screen.getByLabelText("Grupo muscular")).toHaveDisplayValue("Todos");
+    expect(screen.getByLabelText("Status")).toHaveDisplayValue("Todos");
+  });
 });
