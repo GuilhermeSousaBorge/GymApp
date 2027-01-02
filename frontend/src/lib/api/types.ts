@@ -28,6 +28,14 @@ export type CreateInstructorInput = Schemas["CreateInstructorRequest"];
 export type Plan = Required<Schemas["PlanResponse"]>
 export type PlanInput = Schemas["PlanRequest"]
 
+export type Exercise = Required<Omit<Schemas["ExerciseResponse"], "equipment" | "instructions" | "videoUrl">> & {
+  equipment?: string | null;
+  instructions?: string | null;
+  videoUrl?: string | null;
+};
+export type ExerciseInput = Schemas["ExerciseRequest"];
+export type MuscleGroup = Exercise["muscleGroup"];
+
 export type Membership = Required<Omit<Schemas["MembershipResponse"], "endsOn">> & { endsOn?: string | null };
 export type CreateMembershipInput = Schemas["CreateMembershipRequest"];
 

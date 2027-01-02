@@ -12,6 +12,7 @@ export const menuFor = (role: Role): MenuItem[] => {
             return [
                 { label: "Início", href: "/" },
                 { label: "Alunos", href: "/alunos" },
+                { label: "Exercícios", href: "/exercicios" },
                 { label: "Planos", href: "/planos"},
                 { label: "Financeiro", href: "/financeiro" },
                 { label: "Instrutores", href: "/instrutores" },
@@ -21,6 +22,7 @@ export const menuFor = (role: Role): MenuItem[] => {
             return [
                 { label: "Início", href: "/" },
                 { label: "Alunos", href: "/alunos" },
+                { label: "Exercícios", href: "/exercicios" },
             ];
         case "STUDENT":
             return [
