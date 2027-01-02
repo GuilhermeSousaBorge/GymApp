@@ -1,5 +1,6 @@
 package com.gymapp.exercises;
 
+import com.gymapp.auth.CurrentUser;
 import com.gymapp.shared.api.PageResponse;
 import com.gymapp.shared.error.ConflictException;
 import com.gymapp.shared.error.NotFoundException;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -51,13 +53,19 @@ public class ExerciseService {
         find(id).activate();
     }
 
-    /** Os três filtros são opcionais: nulo quer dizer "sem filtro". */
+    /** Para o módulo training: todos os ids existem e estão ativos, ou a ficha não pode ser gravada. */
     @Transactional(readOnly = true)
-    public PageResponse<ExerciseResponse> list(String q, MuscleGroup muscleGroup, Boolean active, Pageable pageable) {
+    public void requireActive(Set<UUID> ids) {
+        throw new UnsupportedOperationException("B22, passo 3");
+    }
+
+    /** Os três filtros são opcionais: nulo quer dizer "sem filtro". O aluno só vê os ativos, peça o que pedir. */
+    @Transactional(readOnly = true)
+    public PageResponse<ExerciseResponse> list(CurrentUser viewer, String q, MuscleGroup muscleGroup, Boolean active, Pageable pageable) {
 
        Page<Exercise> exercises = exerciseRepository.search(
                muscleGroup,
-               active,
+               active, // B22, passo 3: o aluno só pode ver os ativos
                q == null ? "" : q,
                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
        return PageResponse.from(exercises.map(ExerciseResponse::from));

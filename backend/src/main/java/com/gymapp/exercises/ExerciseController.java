@@ -1,11 +1,14 @@
 package com.gymapp.exercises;
 
+import com.gymapp.auth.CurrentUser;
 import com.gymapp.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.UUID;
 
-/** O aluno não consulta o catálogo: ele vê os exercícios dentro da ficha dele. */
+/** O catálogo é da equipe. O aluno só consulta a lista, para montar a própria ficha. */
 @RestController
 @RequestMapping("/api/exercises")
 @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
@@ -36,13 +39,16 @@ public class ExerciseController {
         return ResponseEntity.created(URI.create("/api/exercises/" + response.id())).body(response);
     }
 
+    // a regra do método vale no lugar da regra da classe, só para esta rota
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR', 'STUDENT')")
     public ResponseEntity<PageResponse<ExerciseResponse>> list(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) MuscleGroup muscleGroup,
             @RequestParam(required = false) Boolean active,
             @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(exerciseService.list(q, muscleGroup, active, pageable));
+        return ResponseEntity.ok(exerciseService.list(CurrentUser.from(jwt), q, muscleGroup, active, pageable));
     }
 
     @GetMapping("/{id}")

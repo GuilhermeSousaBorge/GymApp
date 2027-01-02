@@ -167,10 +167,9 @@ class ExerciseControllerTest {
     }
 
     @Test
-    void alunoNaoAcessa() throws Exception {
+    void alunoNaoAcessaNadaAlemDaLista() throws Exception {
         UUID id = UUID.randomUUID();
         MockHttpServletRequestBuilder[] requests = {
-                get("/api/exercises").cookie(cookieOf(Role.STUDENT)),
                 get("/api/exercises/{id}", id).cookie(cookieOf(Role.STUDENT)),
                 send(post("/api/exercises"), Role.STUDENT, "{ \"name\": \"X\", \"muscleGroup\": \"CORE\" }"),
                 send(put("/api/exercises/{id}", id), Role.STUDENT, "{ \"name\": \"X\", \"muscleGroup\": \"CORE\" }"),

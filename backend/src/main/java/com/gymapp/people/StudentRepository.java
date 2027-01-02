@@ -31,6 +31,8 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     """)
     Page<StudentSummaryResponse> searchByInstructor(UUID instructorId, String q, Pageable pageable);
 
+    Optional<Student> findByUserId(UUID userId);
+
     Optional<Student> findByIdAndInstructorId(UUID id, UUID instructorId);
 }
 

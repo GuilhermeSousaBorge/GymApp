@@ -61,6 +61,13 @@ public class StudentService {
         return StudentResponse.from(student, userService.getMe(student.getUserId()));
     }
 
+    /** O aluno de quem está logado. userId é o id do usuário (do token), e não o do aluno. */
+    @Transactional(readOnly = true)
+    public StudentResponse findByUser(UUID userId){
+        Student student = studentRepository.findByUserId(userId).orElseThrow(() -> new NotFoundException("Estudante não encontrado", "STUDENT_NOT_FOUND"));
+        return StudentResponse.from(student, userService.getMe(userId));
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<StudentSummaryResponse> list(CurrentUser viewer, String q, Pageable pageable){
 

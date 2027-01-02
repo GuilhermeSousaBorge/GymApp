@@ -8,7 +8,7 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 | --- | --- |
 | `ADMIN` (dono, gerente, recepção) | Cadastrar alunos e instrutores, gerenciar planos, matricular, dar baixa em pagamentos, ver inadimplência e faturamento |
 | `INSTRUCTOR` | Ver seus alunos, cuidar do catálogo de exercícios, montar fichas de treino, registrar avaliações físicas |
-| `STUDENT` | Ver sua ficha, matrícula e mensalidades; registrar o treino feito |
+| `STUDENT` | Ver sua ficha, matrícula e mensalidades; montar a própria ficha; registrar o treino feito |
 
 ## Glossário
 
@@ -18,7 +18,7 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 | Matrícula | Vínculo do aluno com um plano, com preço e período congelados; vence no dia em que começa | `memberships` |
 | Mensalidade | Cobrança de um período da matrícula | `charges` |
 | Exercício | Item do catálogo da academia, com grupo muscular, equipamento e vídeo | `exercises` |
-| Ficha | Programa de treino de um aluno, montado por um instrutor | `programs` |
+| Ficha | Programa de treino de um aluno, montado pelo instrutor responsável, por um `ADMIN` ou pelo próprio aluno | `programs` |
 | Treino | Uma divisão da ficha (Treino A, B, C) | `workouts` |
 | Exercício do treino | Exercício do catálogo com séries, repetições e descanso | `workout_exercises` |
 | Check-in | Registro de presença do aluno | `check_ins` |
@@ -36,3 +36,5 @@ O GymApp atende **uma academia**. A academia é o cliente; alunos e instrutores 
 - Todo cancelamento de matrícula e toda baixa ou cancelamento de mensalidade registram quem fez (`audit_log`).
 - CPF e observações de saúde só são lidos por `ADMIN` e pelo instrutor responsável (LGPD).
 - O catálogo de exercícios já nasce com 29 itens. `ADMIN` e `INSTRUCTOR` criam, editam e desativam; ninguém apaga, porque fichas antigas apontam para eles. O nome não se repete.
+- Um aluno tem no máximo uma ficha ativa, e não existe rascunho: criar uma ficha arquiva a anterior, seja de quem for. Ela tem de 1 a 7 treinos, com 1 a 20 exercícios cada, e guarda quem a criou.
+- O aluno consulta o catálogo só para montar a própria ficha, e vê apenas os exercícios ativos.
