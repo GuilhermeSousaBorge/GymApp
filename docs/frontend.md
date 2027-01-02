@@ -13,6 +13,9 @@ As telas da Fase 1 e as de planos, matrícula e financeiro (Fase 2) estão funci
 | `/alunos` | ADMIN, INSTRUCTOR | `features/students/components/students-list.tsx` |
 | `/alunos/novo` | ADMIN | `features/students/components/new-student-form.tsx` |
 | `/alunos/[id]` | ADMIN edita, INSTRUCTOR só lê | `features/students/components/student-detail.tsx` (matrícula: `features/memberships/components/membership-section.tsx`, só ADMIN) |
+| `/exercicios` | ADMIN, INSTRUCTOR | `features/exercises/components/exercises-list.tsx` |
+| `/exercicios/novo` | ADMIN, INSTRUCTOR | `features/exercises/components/new-exercise-form.tsx` |
+| `/exercicios/[id]` | ADMIN, INSTRUCTOR | `features/exercises/components/exercise-detail.tsx` |
 | `/planos` | ADMIN | `features/plans/components/plans-list.tsx` |
 | `/planos/novo` | ADMIN | `features/plans/components/new-plan-form.tsx` |
 | `/planos/[id]` | ADMIN | `features/plans/components/plan-detail.tsx` |
@@ -54,6 +57,7 @@ Use estas antes de criar uma nova (caminhos em `frontend/src/components/`).
 | `ui/button.tsx` | botões; para um link com cara de botão, use `buttonVariants()` |
 | `confirm-dialog.tsx` | confirmação antes de desativar |
 | `status-badge.tsx` | etiqueta de ativo, pendente ou inativo |
+| `admin-only.tsx`, `staff-only.tsx` e `student-only.tsx` | esconder a tela de quem não tem o papel (`staff` é ADMIN e INSTRUCTOR) |
 
 As três telas públicas dividem o layout `app/(public)/layout.tsx`.
 
